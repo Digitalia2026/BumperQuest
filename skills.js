@@ -1,4 +1,4 @@
-// Catálogo de las 30 Habilidades Globales con costos base personalizados (1,000 a 8,000+)
+ // Catálogo de las 30 Habilidades Globales con costos base personalizados (1,000 a 8,500+)
 const SKILLS_DATA = [
   // RAMA 1: ECONOMÍA
   { id: "wood", branch: "econ", name: "🪓 Tala Experta", req: null, baseCost: 1000, desc: "+10% Madera recolectada/lvl" },
@@ -28,7 +28,7 @@ const SKILLS_DATA = [
   { id: "bossDmg", branch: "boss", name: "👹 Matagigantes", req: "atk", baseCost: 3500, desc: "+10% Daño contra Jefes/lvl" },
   { id: "bossGold", branch: "boss", name: "👑 Botín del Rey", req: "bossDmg", baseCost: 4200, desc: "+20% Oro de Jefes/lvl" },
   { id: "bossChest", branch: "boss", name: "📦 Reliquia del Jefe", req: "bossGold", baseCost: 5200, desc: "+5% Drop Cofre en Jefes/lvl" },
-  { id: "bossGem", branch: "boss", name: "💎 Corazón de Dragón", req: "bossChest", baseCost: 6000, desc: "+8% Prob. Gema directa Jefe/lvl" },
+  { id: "bossGem", branch: "boss", name: "💎 Corazón de Dragón", req: "bossChest", baseCost: 6000, desc: "+2% Prob. Gema directa Jefe/lvl" },
   { id: "frenzyTime", branch: "boss", name: "⏱️ Frenesí Extendido", req: "bossGem", baseCost: 6800, desc: "+2 seg duración Frenesí/lvl" },
   { id: "highWorld", branch: "boss", name: "🏆 Gloria Conquistador", req: "frenzyTime", baseCost: 7500, desc: "+10% Daño en Mundos 5-10/lvl" },
 
@@ -50,6 +50,7 @@ function getSkillLvl(id) {
 function getMaxBagSize() {
   return 20 + getSkillLvl("bagSpace") * 2;
 }
+
 // Calcular costo escalonado (x2.8 por nivel) con Gemas en Niveles 4 y 5
 function getSkillCost(skill, currentLvl) {
   const nextLvl = currentLvl + 1;
