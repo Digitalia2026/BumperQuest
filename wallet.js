@@ -8,13 +8,15 @@
       style="padding:14px 24px;border:0;border-radius:12px;
       background:#229ED9;color:white;font-size:17px;
       font-weight:bold;width:100%;cursor:pointer;">
-      Conectar Telegram Money
+      Conectar Walt
     </button>
   `;
 
   const status = document.createElement('div');
   status.id = 'wallet-status';
-  status.textContent = 'Billetera desconectada';
+  status.textContent = 'Walt desconectada';
+  status.style.textAlign = 'center';
+  status.style.marginTop = '8px';
   root.appendChild(status);
 
   if (!window.TON_CONNECT_UI?.TonConnectUI) {
@@ -35,23 +37,25 @@
 
   ui.onStatusChange(wallet => {
     if (!wallet) {
-      status.textContent = 'Billetera desconectada';
+      status.textContent = 'Walt desconectada';
       return;
     }
 
     const address = wallet.account.address;
+
     status.textContent =
-      'Telegram Money conectado: ' +
+      'Walt conectada: ' +
       address.slice(0, 6) + '...' + address.slice(-6);
   });
 
   document.getElementById('connect-telegram-wallet')
     .addEventListener('click', async () => {
       try {
-        await ui.openSingleWalletModal('telegram');
+        status.textContent = 'Abriendo Walt...';
+        await ui.openSingleWalletModal('telegram-wallet');
       } catch (error) {
-        console.error(error);
-        status.textContent = 'Error conectando Telegram Money';
+        console.error('Error conectando Walt:', error);
+        status.textContent = 'No se pudo abrir Walt. Inténtalo de nuevo.';
       }
     });
 
