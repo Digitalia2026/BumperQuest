@@ -20,15 +20,20 @@ Object.keys(HERO_SPRITE_FILES).forEach(type => {
   img.src = HERO_SPRITE_FILES[type];
 });
 
-// Dibuja el cuadro actual de la animación (fila de arriba = hacia la derecha). Devuelve false si no hay imagen.
+// Dibuja el cuadro actual de la animación. Fila de arriba = mirando a la derecha, fila de abajo = a la izquierda.
+// Guarda la última dirección de movimiento para que no parpadee cuando el héroe casi no se mueve en horizontal.
 function drawHeroSprite(b, now) {
   const img = heroSpriteImgs[b.hero.type];
   if (!img) return false;
+  if (b.vx > 0.05) b.facing = 1;
+  else if (b.vx < -0.05) b.facing = -1;
+  if (b.facing === undefined) b.facing = 1;
   const cols = 4, rows = 2;
   const fw = img.width / cols, fh = img.height / rows;
   const frame = Math.floor(now / 120) % cols;
+  const row = b.facing < 0 ? 1 : 0;
   const drawH = 40, drawW = drawH * fw / fh;
-  ctx.drawImage(img, frame * fw, 0, fw, fh, b.x - drawW / 2, b.y - drawH / 2, drawW, drawH);
+  ctx.drawImage(img, frame * fw, row * fh, fw, fh, b.x - drawW / 2, b.y - drawH / 2, drawW, drawH);
   return true;
 }
 
