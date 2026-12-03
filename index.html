@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
-<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Bumper Quest</title>
 <link rel="stylesheet" href="style.css">
+
+<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 </head>
 <body>
 
@@ -15,6 +16,9 @@
     <button id="vip-badge" class="badge" style="background:#334155; color:#fff; border:none; cursor:pointer;" onclick="toggleVip()">👑 Activar VIP</button>
     <span id="league-trophies" style="color:#fbbf24;">0 🏆</span>
   </div>
+
+  <!-- Conexión de billetera -->
+  <div id="ton-connect"></div>
 
   <!-- Barra Superior de Recursos -->
   <div class="top-bar">
@@ -27,7 +31,8 @@
 
   <!-- Área Principal -->
   <div class="main-area">
-    <!-- PESTAÑA 1: 10 MUNDOS Y ARENA DE COMBATE -->
+
+    <!-- PESTAÑA 1: MUNDOS Y ARENA DE COMBATE -->
     <div id="tab-farm" class="tab-content active">
       <div class="world-header" style="align-items:center;">
         <button class="badge" style="background:#334155; color:#fff; border:none; cursor:pointer;" onclick="changeWorld(-1)">◀</button>
@@ -40,13 +45,13 @@
       <button class="btn btn-purple" id="btn-revive" style="display:none;" onclick="reviveHeroesAd()">💖 Revivir Escuadrón (Ver Anuncio)</button>
     </div>
 
-    <!-- PESTAÑA 2: LOS 5 HÉROES Y EQUIPO EXCLUSIVO -->
+    <!-- PESTAÑA 2: HÉROES -->
     <div id="tab-heroes" class="tab-content">
       <h3 style="font-size:14px;">Escuadrón (Máx. 3 activos en Arena)</h3>
       <div id="heroes-list" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
 
-    <!-- PESTAÑA 3: LAS 30 HABILIDADES GLOBALES EN 5 RAMAS -->
+    <!-- PESTAÑA 3: HABILIDADES -->
     <div id="tab-skills" class="tab-content">
       <h3 style="font-size:13px;">✨ Maestrías del Reino (30 Habilidades)</h3>
       <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px;">
@@ -58,7 +63,8 @@
       </div>
       <div id="skills-list" style="display:flex; flex-direction:column; gap:6px; overflow-y:auto; flex:1;"></div>
     </div>
-    <!-- PESTAÑA 4: COFRES, MOCHILA Y FORJA DE REFINAMIENTO -->
+
+    <!-- PESTAÑA 4: COFRES, MOCHILA Y FORJA -->
     <div id="tab-craft" class="tab-content">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:#a855f7;">
         <div>
@@ -68,7 +74,6 @@
         <button class="btn btn-purple" style="padding:8px 12px; font-size:12px;" onclick="openLootChest()">Abrir</button>
       </div>
 
-      <!-- Mochila e Inventario con Fusión -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h4>🎒 Mochila de Equipo Exclusivo</h4>
@@ -77,7 +82,6 @@
         <div id="bag-list" style="margin-top:4px; max-height:115px; overflow-y:auto;"></div>
       </div>
 
-      <!-- Forja (Solo funciona con piezas obtenidas en Cofres o Mercado) -->
       <div class="card">
         <h4>🔨 Forja (Subir Nivel con 🪵 + ⛏️ + 💎)</h4>
         <div id="upgrade-list" style="margin-top:4px; max-height:110px; overflow-y:auto;"></div>
@@ -88,7 +92,7 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 5: ARENA PvP 3 vs 3 Y RANKING -->
+    <!-- PESTAÑA 5: ARENA PvP -->
     <div id="tab-market" class="tab-content">
       <div class="card" style="border-color:#f59e0b;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -104,7 +108,6 @@
         </div>
       </div>
 
-      <!-- Tabla de Clasificación -->
       <div class="card" style="flex:1; overflow-y:auto;">
         <h4 style="margin-bottom:8px;">🏆 Tabla de Ranking Mundial</h4>
         <div id="ranking-list"></div>
@@ -112,7 +115,7 @@
     </div>
   </div>
 
-  <!-- Menú Inferior (5 Pestañas) -->
+  <!-- Menú Inferior -->
   <div class="nav-bar">
     <button class="nav-btn active" onclick="switchTab('farm', this)">🌲 Mundos</button>
     <button class="nav-btn" onclick="switchTab('heroes', this)">⚔️ Héroes</button>
@@ -121,10 +124,12 @@
     <button class="nav-btn" onclick="switchTab('market', this)">🏆 Arena</button>
   </div>
 
-  <!-- Conexión de archivos en orden -->
+  <!-- Archivos del juego -->
   <script src="data.js"></script>
   <script src="skills.js"></script>
   <script src="rpg.js"></script>
   <script src="game.js"></script>
+  <script src="wallet.js"></script>
+
 </body>
 </html>
