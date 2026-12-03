@@ -211,13 +211,19 @@ function mountWidget(box) {
 }
 
 function showLoginScreen() {
-  if (session || inTelegram()) return;
-  mountWidget(document.getElementById('login-tg'));
   document.getElementById('login-screen').style.display = 'flex';
+  const note = document.getElementById('login-note');
+  if (inTelegram()) {
+    note.innerText = "No se pudo conectar tu cuenta de Telegram. Vuelve a abrir el juego.";
+  } else {
+    note.innerText = "";
+    mountWidget(document.getElementById('login-tg'));
+  }
 }
 
-function skipLogin() {
-  document.getElementById('login-screen').style.display = 'none';
+function showLoginError(msg) {
+  const note = document.getElementById('login-note');
+  if (note) note.innerText = msg;
 }
 
 function comingSoon(name) {
@@ -321,6 +327,12 @@ function refreshAfterProgress() {
 async function loadProgress() {
   try {
     const res = await fetch(API_BASE + "/api/player/" + playerId, { headers: authHeaders() });
+    if (res.status === 401) {
+      localStorage.removeItem(SESSION_KEY);
+      session = null;
+      showLoginScreen();
+      return;
+    }
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     if (data.progress) applyProgress(data.progress);
@@ -333,7 +345,7 @@ async function loadProgress() {
 }
 
 function saveProgressNow() {
-  if (!progressReady) return Promise.resolve();
+  if (!progressReady || !session) return Promise.resolve();
   clearTimeout(saveTimer);
   return fetch(API_BASE + "/api/player/" + playerId, {
     method: "PUT",
@@ -371,6 +383,7 @@ async function authenticate(path, payload, who) {
     return true;
   } catch (e) {
     console.warn("No se pudo iniciar sesión con Telegram.", e);
+    showLoginError("No se pudo iniciar sesión. Inténtalo de nuevo.");
     return false;
   }
 }
@@ -382,9 +395,14 @@ async function initProgress() {
     const ok = await authenticate("/api/auth/webapp", { initData: tg.initData },
       tgUserInfo(tg.initDataUnsafe && tg.initDataUnsafe.user));
     if (ok) { renderProfile(); return; }
+    showLoginScreen();
+    return;
   }
-  await loadProgress();
-  if (!session && !inTelegram()) showLoginScreen();
+  if (session) {
+    await loadProgress();
+    return;
+  }
+  showLoginScreen();
 }
 
 // Lo llama el botón de Telegram en la web.
