@@ -23,22 +23,18 @@ const CLASS_LABELS = {
   mage: "Mago Elemental"
 };
 
-// ====== ECONOMÍA GRAM ======
-const GEMS_PER_DOLLAR = 300;
+// ====== TIENDA GRAM ======
+// El pago está en modo SIMULADO mientras estamos en pruebas.
+// Cuando estemos listos para cobrar de verdad, se activa el envío real.
+const WALLET_RECEIVER = "UQBQewGESnxUTWHqJN5OF0CBDupFMAx9nwDLzxkH8i8lc6bD";
+const PAYMENT_MODE = "simulated"; // "simulated" o "real"
+
 const GRAM_PACKAGES = [
-  { id: "vip",      name: "👑 VIP Mensual",     gems: 0,    price: 5.00,  badge: "VIP +50% Drops", isVip: true },
-  { id: "handful",  name: "💎 Puñado de Gemas", gems: 300,  price: 1.00,  badge: null },
-  { id: "bag",      name: "💎 Bolsa de Gemas",  gems: 900,  price: 3.00,  badge: null },
-  { id: "kingchest",name: "👑 Cofre del Rey",   gems: 3000, price: 7.00,  badge: "30% OFF (antes $10)" }
+  { id: "vip",       name: "👑 VIP Mensual",     gram: 5, gems: 0,    badge: "VIP +50% Drops",     isVip: true },
+  { id: "handful",   name: "💎 Puñado de Gemas", gram: 1, gems: 300,  badge: null },
+  { id: "bag",       name: "💎 Bolsa de Gemas",  gram: 3, gems: 900,  badge: null },
+  { id: "kingchest", name: "👑 Cofre del Rey",   gram: 7, gems: 3000, badge: "30% OFF (antes 10 GRAM)" }
 ];
-
-function gemsToUSD(gems) {
-  return "$" + (gems / GEMS_PER_DOLLAR).toFixed(2);
-}
-
-function usdToGems(usd) {
-  return Math.round(usd * GEMS_PER_DOLLAR);
-}
 
 const RANKING_BOTS = [
   { name: "DragonSlayer", trophies: 3250, power: 140 },
@@ -84,7 +80,7 @@ function toggleVip() {
 function updateUI() {
   document.getElementById('res-gold').innerText = state.gold.toLocaleString();
   const gemsEl = document.getElementById('res-gems');
-  if (gemsEl) gemsEl.innerText = state.gems.toLocaleString() + " (" + gemsToUSD(state.gems) + ")";
+  if (gemsEl) gemsEl.innerText = state.gems.toLocaleString();
   document.getElementById('res-wheat').innerText = state.wheat.toLocaleString();
   document.getElementById('res-wood').innerText = state.wood.toLocaleString();
   document.getElementById('res-iron').innerText = state.iron.toLocaleString();
@@ -147,7 +143,7 @@ function renderHeroes() {
       div.innerHTML = `
         <div class="hero-header">
           <b>🔒 ${h.name} (${names.weapon})</b>
-          <button class="btn btn-blue" style="padding:5px 10px; font-size:11px;" onclick="unlockHero(${h.id})">Reclutar (${h.cost} 💎 = ${gemsToUSD(h.cost)})</button>
+          <button class="btn btn-blue" style="padding:5px 10px; font-size:11px;" onclick="unlockHero(${h.id})">Reclutar (${h.cost} 💎)</button>
         </div>
         <p style="font-size:11px; color:var(--muted);">${h.desc}</p>`;
     } else {
@@ -179,7 +175,7 @@ function unlockHero(id) {
     if (typeof syncEntities === "function") syncEntities();
     updateUI();
   } else {
-    alert(`💎 Necesitas ${h.cost} Gemas (${gemsToUSD(h.cost)}) para reclutar a ${h.name}.`);
+    alert(`💎 Necesitas ${h.cost} Gemas para reclutar a ${h.name}.`);
   }
 }
 
@@ -235,7 +231,7 @@ function openLootChest() {
     document.getElementById('craft-log').innerHTML = `🎉 ¡BOTÍN RARO! Encontraste <b>${itemName} [${heroClassLabel}] (${tier})</b>`;
   } else if (roll < gearDropChance + gemDropChance) {
     state.gems += 1;
-    document.getElementById('craft-log').innerHTML = `💎 ¡El Cofre contenía <b>+1 Gema</b> (${gemsToUSD(1)})!`;
+    document.getElementById('craft-log').innerHTML = `💎 ¡El Cofre contenía <b>+1 Gema</b>!`;
   } else if (roll < 70) {
     const woodWon = 12 * state.currentWorld;
     const ironWon = 10 * state.currentWorld;
@@ -248,6 +244,7 @@ function openLootChest() {
   }
   updateUI();
 }
+
 function renderBag() {
   const bagBox = document.getElementById('bag-list');
   const bagCount = document.getElementById('bag-count');
@@ -414,8 +411,7 @@ function renderShop() {
   gemInfo.innerHTML = `
     <p style="font-size:12px; color:var(--muted); margin-bottom:4px;">Tu saldo actual:</p>
     <p style="font-size:18px; font-weight:bold; color:#38bdf8;">${state.gems.toLocaleString()} 💎</p>
-    <p style="font-size:13px; color:#4ade80;">${gemsToUSD(state.gems)} USD</p>
-    <p style="font-size:10px; color:var(--muted); margin-top:4px;">Tasa de cambio: 300 💎 = $1.00 USD</p>`;
+    <p style="font-size:10px; color:var(--muted); margin-top:4px;">Recarga tus Gemas pagando con GRAM</p>`;
   box.appendChild(gemInfo);
 
   GRAM_PACKAGES.forEach(pkg => {
@@ -437,7 +433,7 @@ function renderShop() {
         ${badge}
       </div>
       <button class="btn btn-purple" style="width:100%; font-size:13px;" onclick="buyGramPackage('${pkg.id}')">
-        Comprar por $${pkg.price.toFixed(2)} USD
+        Comprar por ${pkg.gram} GRAM
       </button>`;
     box.appendChild(card);
   });
@@ -445,7 +441,9 @@ function renderShop() {
   const footer = document.createElement('div');
   footer.className = 'card';
   footer.style = "font-size:10px; color:var(--muted); text-align:center; border-color:#334155;";
-  footer.innerHTML = `Pagos procesados vía Telegram Wallet (TON/GRAM).<br>Los paquetes se acreditan al confirmar la transacción.`;
+  footer.innerHTML = PAYMENT_MODE === "simulated"
+    ? `🧪 <b>Modo prueba:</b> los pagos son simulados. Aún no se envía GRAM real.`
+    : `Pagos procesados vía Telegram Wallet (GRAM).<br>Los paquetes se acreditan al confirmar la transacción.`;
   box.appendChild(footer);
 }
 
@@ -453,21 +451,35 @@ async function buyGramPackage(pkgId) {
   const pkg = GRAM_PACKAGES.find(p => p.id === pkgId);
   if (!pkg) return;
 
+  const gemStr = pkg.isVip ? "VIP activo por 30 días" : "+" + pkg.gems.toLocaleString() + " Gemas";
+  const confirmMsg = `¿Confirmas la compra?\n\n${pkg.name}\n${gemStr}\nTotal: ${pkg.gram} GRAM`;
+  if (!confirm(confirmMsg)) return;
+
+  // === MODO SIMULADO ===
+  if (PAYMENT_MODE === "simulated") {
+    if (pkg.isVip) {
+      state.isVip = true;
+      alert(`🧪 [PRUEBA] VIP activado. No se envió GRAM real.`);
+    } else {
+      state.gems += pkg.gems;
+      alert(`🧪 [PRUEBA] +${pkg.gems.toLocaleString()} Gemas acreditadas. No se envió GRAM real.`);
+    }
+    updateUI();
+    return;
+  }
+
+  // === MODO REAL ===
   if (!window.bumperQuestWallet) {
     alert("⚠️ Wallet no disponible. Conecta tu wallet primero.");
     return;
   }
 
-  const gemStr = pkg.isVip ? "VIP activo por 30 días" : "+" + pkg.gems.toLocaleString() + " Gemas";
-  const confirmMsg = `¿Confirmas la compra?\n\n${pkg.name}\n${gemStr}\nTotal: $${pkg.price.toFixed(2)} USD`;
-  if (!confirm(confirmMsg)) return;
-
   try {
-    const nanoAmount = Math.round(pkg.price * 1e9).toString();
+    const nanoAmount = Math.round(pkg.gram * 1e9).toString();
     const transaction = {
       validUntil: Math.floor(Date.now() / 1000) + 300,
       messages: [{
-        address: "UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARkM",
+        address: WALLET_RECEIVER,
         amount: nanoAmount
       }]
     };
@@ -486,7 +498,7 @@ async function buyGramPackage(pkgId) {
       alert(`👑 ¡VIP activado! Disfruta +50% en drops por 30 días.`);
     } else {
       state.gems += pkg.gems;
-      alert(`✅ ¡Compra exitosa! +${pkg.gems.toLocaleString()} Gemas (${gemsToUSD(pkg.gems)})`);
+      alert(`✅ ¡Compra exitosa! +${pkg.gems.toLocaleString()} Gemas`);
     }
     updateUI();
   } catch (err) {
