@@ -177,6 +177,12 @@ function renderProfile() {
   document.getElementById('volume-label').innerText = state.volume + "%";
 }
 
+// Botones de dinero: por ahora solo muestran un aviso, todavía no hacen nada.
+function comingSoon(name) {
+  playSound("click");
+  alert(`🚧 ${name}: próximamente.`);
+}
+
 function toggleSound() {
   state.soundOn = !state.soundOn;
   saveSoundSettings();

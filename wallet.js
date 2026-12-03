@@ -38,9 +38,13 @@
 
   let connected = false;
 
+  const syncButton = () => {
+    button.textContent = connected ? 'Desconectar Wallet' : 'Conectar Wallet';
+  };
+
   ui.onStatusChange(wallet => {
     connected = !!wallet;
-    button.textContent = connected ? 'Desconectar Wallet' : 'Conectar Wallet';
+    syncButton();
 
     if (!wallet) {
       status.textContent = 'Wallet desconectada';
@@ -63,6 +67,8 @@
       }
       status.textContent = 'Abriendo Wallet...';
       await ui.openSingleWalletModal('telegram-wallet');
+      connected = !!ui.connected;
+      syncButton();
     } catch (error) {
       console.error('Error con la Wallet:', error);
       status.textContent = 'No se pudo completar la acción. Inténtalo de nuevo.';
