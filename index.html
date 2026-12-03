@@ -7,12 +7,14 @@
 <link rel="stylesheet" href="style.css">
 
 <script src="https://unpkg.com/@tonconnect/ui@5.0.0/dist/tonconnect-ui.min.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 
-  <!-- Barra de Liga, VIP y Temporada -->
+  <!-- Barra de Liga, VIP, Navegador y Temporada -->
   <div class="league-bar">
     <span id="league-name">🥉 Liga Bronce</span>
+    <button class="badge" style="background:#0f172a; color:#38bdf8; border:1px solid #38bdf8; cursor:pointer;" onclick="openInBrowser()">🌐 Ver en Navegador</button>
     <button id="vip-badge" class="badge" style="background:#334155; color:#fff; border:none; cursor:pointer;" onclick="toggleVip()">👑 Activar VIP</button>
     <span id="league-trophies" style="color:#fbbf24;">0 🏆</span>
   </div>
@@ -23,7 +25,7 @@
   <!-- Barra Superior de Recursos -->
   <div class="top-bar">
     <div class="res-box">🪙 Oro<span class="res-val" id="res-gold">120</span></div>
-    <div class="res-box" style="grid-column: span 2; border-color:#38bdf8;">💎 Gemas<span class="res-val" id="res-gems" style="color:#38bdf8;">10 ($0.03)</span></div>
+    <div class="res-box" style="grid-column: span 2; border-color:#38bdf8;">💎 Gemas<span class="res-val" id="res-gems" style="color:#38bdf8;">10</span></div>
     <div class="res-box">🌾 Trigo<span class="res-val" id="res-wheat">15</span></div>
     <div class="res-box">🪵 Madera<span class="res-val" id="res-wood">30</span></div>
     <div class="res-box">⛏️ Piedra<span class="res-val" id="res-iron">25</span></div>
@@ -116,7 +118,7 @@
 
     <!-- PESTAÑA 6: TIENDA GRAM -->
     <div id="tab-shop" class="tab-content">
-      <h3 style="font-size:13px;">💎 Tienda GRAM (300 💎 = $1.00 USD)</h3>
+      <h3 style="font-size:13px;">💎 Tienda GRAM</h3>
       <div id="shop-list" style="display:flex; flex-direction:column; gap:8px; overflow-y:auto; flex:1;"></div>
     </div>
   </div>
