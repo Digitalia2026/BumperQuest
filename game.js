@@ -1,4 +1,4 @@
-let frenzyMultiplier = 1;
+ let frenzyMultiplier = 1;
 let isPvpMode = false;
 let isWaveFailed = false;
 let pvpRivalName = "";
@@ -138,6 +138,7 @@ function startPvpBattle() {
   syncEntities();
   updateUI();
 }
+
 function syncEntities() {
   const w = canvas.width || 320;
   const h = canvas.height || 400;
@@ -226,8 +227,8 @@ function killEntity(e, index) {
         particles.push({ x: e.x, y: e.y - 18, text: "¡Soltó Cofre!", color: "#c084fc", life: 45 });
       }
 
-      // Corazón de Dragón: Gema directa al matar Jefe
-      if (e.isBoss && Math.random() < getSkillLvl("bossGem") * 0.08) {
+      // Corazón de Dragón: Gema directa al matar Jefe (+2% por nivel)
+      if (e.isBoss && Math.random() < getSkillLvl("bossGem") * 0.02) {
         state.gems++;
         particles.push({ x: e.x, y: e.y - 30, text: "+1 💎", color: "#38bdf8", life: 45 });
       }
@@ -503,6 +504,7 @@ function switchTab(tabId, el) {
   document.getElementById('tab-' + tabId).classList.add('active');
   if (el) el.classList.add('active');
   if (tabId === 'farm') resizeCanvas();
+  if (tabId === 'shop') renderShop();
 }
 
 resizeCanvas(); spawnWave(true); syncEntities(); updateUI(); update();
