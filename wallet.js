@@ -1,51 +1,45 @@
-// Conexión de billetera TON/GRAM mediante TON Connect.
-(() => {
-  const status = document.createElement('div');
-  status.id = 'wallet-status';
-  status.textContent = 'Billetera desconectada';
-  status.setAttribute('aria-live', 'polite');
 
+(() => {
   const root = document.getElementById('ton-connect');
   if (!root) return;
 
+  const status = document.createElement('div');
+  status.id = 'wallet-status';
+  status.textContent = 'Billetera desconectada';
   root.insertAdjacentElement('afterend', status);
 
   function initWallet() {
-    if (!window.TON_CONNECT_UI || !window.TON_CONNECT_UI.TonConnectUI) {
-      status.textContent = 'No se pudo cargar TON Connect';
+    if (!window.TON_CONNECT_UI?.TonConnectUI) {
+      status.textContent = 'Error cargando TON Connect';
       return;
     }
 
-    try {
-      const tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-        manifestUrl: new URL(
-          'tonconnect-manifest.json',
-          window.location.href
-        ).href,
-        buttonRootId: 'ton-connect'
-      });
+    const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+      manifestUrl: 'https://bumperquest.martinez-rosselyn2521.workers.dev/tonconnect-manifest.json',
+      buttonRootId: 'ton-connect'
+    });
 
-      tonConnectUI.onStatusChange(wallet => {
-        if (!wallet) {
-          status.textContent = 'Billetera desconectada';
-          return;
-        }
+    tonConnectUI.uiOptions = {
+      actionsConfiguration: {
+        twaReturnUrl: 'https://t.me/BumperQuestGameBot'
+      },
+      uiPreferences: {
+        withSecondaryButton: true
+      }
+    };
 
-        const raw = wallet.account.address;
-        const shortAddress = raw.length > 16
-          ? raw.slice(0, 6) + '…' + raw.slice(-6)
-          : raw;
+    tonConnectUI.onStatusChange(wallet => {
+      if (!wallet) {
+        status.textContent = 'Billetera desconectada';
+        return;
+      }
 
-        status.textContent = 'Conectada: ' + shortAddress;
-        status.title = raw;
-      });
+      const address = wallet.account.address;
+      status.textContent = 'Conectada: ' +
+        address.slice(0, 6) + '...' + address.slice(-6);
+    });
 
-      window.bumperQuestWallet = tonConnectUI;
-
-    } catch (error) {
-      console.error('TON Connect:', error);
-      status.textContent = 'Error al iniciar la billetera';
-    }
+    window.bumperQuestWallet = tonConnectUI;
   }
 
   if (document.readyState === 'loading') {
