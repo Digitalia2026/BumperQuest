@@ -119,9 +119,27 @@ Los 8 archivos ya están actualizados con:
 - ✅ Dirección real de wallet guardada.
 - ✅ Botón "🌐 Ver en Navegador" en `index.html` + función `openInBrowser()` en `rpg.js`.
 
+Verificación global de los 8 archivos: ✅ hecha. No se cambió nada del juego. Se encontró un punto a corregir más adelante (ver Pendiente).
+
+Servidor (carpeta `server/`, fuera del juego):
+- ✅ Servidor publicado en Cloudflare: `bumperquest-api`.
+- ✅ Base de datos `bumperquest` conectada, con la tabla de jugadores creada (vacía).
+- ✅ Pruebas `/api/health` y `/api/db-check` dan `ok: true`.
+- ⚠️ El servidor se publicó a mano, no conectado a GitHub. Subir cambios a GitHub no lo actualiza solo.
+- ⚠️ El juego todavía NO usa el servidor.
+
+**Decisiones:**
+- Primero pruebas locales del juego, probando solo (sin jugadores reales).
+- Después, conectar el juego al servidor para guardar y leer el progreso.
+
 **Pendiente:**
-- 🔄 Verificación global de los 8 archivos.
-- 🔄 Siguiente fase: base de datos real, persistencia, ajuste de la pool interna de Gemas.
+- 🔄 Pruebas locales del juego por parte del dueño del proyecto.
+- 🔄 Conectar el juego web al servidor (guardar y leer progreso). Requiere "Aprobado".
+- 🔄 Panel de Telegram (dashboard), después de conectar el juego.
+- 🔄 VIP: el botón de la barra superior activa el VIP gratis (`toggleVip()` en `rpg.js`). Se deja así para pruebas. Antes de jugadores reales: el VIP solo se activa con la compra de 5 GRAM, y dura 30 días.
+- 🔄 Pago GRAM real: sigue en modo simulado. Se confirma en el servidor, no en el navegador.
+- 🔄 Ajuste de la pool interna de Gemas.
+- 🔄 Conectar el servidor a GitHub para que se publique solo (opcional, Workers Builds).
 
 ---
 
