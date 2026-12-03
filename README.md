@@ -152,7 +152,8 @@ Fase 1 de perfil (hecha):
 - 🔄 Panel de Telegram (dashboard), después de conectar el juego.
 - 🔄 VIP: el botón de la barra superior activa el VIP gratis (`toggleVip()` en `rpg.js`). Se deja así para pruebas. Antes de jugadores reales: el VIP solo se activa con la compra de 5 GRAM, y dura 30 días.
 - 🔄 Pago GRAM real: **solo cuando el dueño lo pida explícitamente**. Hasta entonces sigue en modo simulado.
-- 🔄 Mercado P2P: por ahora solo interfaz con botones de prueba. Cuando el dueño lo pida, se diseña con gemas (sin dinero real).
+- ✅ Mercado P2P (PRUEBA): sección "🏪 Mercado P2P" dentro de la pestaña 💎 Tienda. Publicar, cancelar, simular venta y comprar con gemas de prueba. Ventas de otros jugadores simuladas. Sin servidor y sin dinero real.
+- 🔄 Mercado P2P real (con otros jugadores): solo cuando el dueño lo pida.
 - 🔄 Retiros de gemas a GRAM: **bloqueados** hasta que el dueño lo pida. Requieren antes economía validada en el servidor, depósitos verificados y revisión legal.
 - 🔄 Ajuste de la pool interna de Gemas.
 - 🔄 Conectar el servidor a GitHub para que se publique solo (opcional, Workers Builds).

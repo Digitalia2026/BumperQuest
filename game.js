@@ -505,7 +505,7 @@ function switchTab(tabId, el) {
   document.getElementById('tab-' + tabId).classList.add('active');
   if (el) el.classList.add('active');
   if (tabId === 'farm') resizeCanvas();
-  if (tabId === 'shop') renderShop();
+  if (tabId === 'shop') { renderShop(); renderMarket(); }
 }
 
 resizeCanvas(); spawnWave(true); syncEntities(); updateUI();

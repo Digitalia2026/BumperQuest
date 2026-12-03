@@ -6,6 +6,7 @@
   currentWorld: 1, maxWorldUnlocked: 1, wave: 1,
   skills: {},
   bag: [],
+  myListings: [],
   heroes: GAME_DATA.heroes.map(h => ({
     ...h,
     currentHp: h.maxHp,
@@ -299,7 +300,7 @@ function buildProgress() {
     gold: state.gold, gems: state.gems, wheat: state.wheat, wood: state.wood, iron: state.iron,
     chests: state.chests, trophies: state.trophies, arenaTickets: state.arenaTickets,
     currentWorld: state.currentWorld, maxWorldUnlocked: state.maxWorldUnlocked,
-    skills: state.skills, bag: state.bag,
+    skills: state.skills, bag: state.bag, myListings: state.myListings,
     heroes: state.heroes.map(h => ({ id: h.id, unlocked: h.unlocked, activeInTeam: h.activeInTeam, gear: h.gear }))
   };
 }
@@ -310,6 +311,7 @@ function applyProgress(p) {
   });
   if (p.skills && typeof p.skills === "object") state.skills = p.skills;
   if (Array.isArray(p.bag)) state.bag = p.bag;
+  if (Array.isArray(p.myListings)) state.myListings = p.myListings;
   if (Array.isArray(p.heroes)) {
     p.heroes.forEach(saved => {
       const hero = state.heroes.find(h => h.id === saved.id);
@@ -758,6 +760,120 @@ function renderRanking() {
 }
 
 // ====== TIENDA GRAM ======
+// ====== MERCADO P2P (PRUEBA) ======
+// Solo interfaz con botones de prueba. Gemas de prueba. Las ventas de otros jugadores son simuladas.
+// No hay dinero real ni servidor involucrado en el mercado.
+const MARKET_FEE = 0.05;
+const MOCK_LISTINGS = [
+  { id: "demo1", seller: "Jugador Demo A", item: { name: "Espada Guerrero", tier: "Raro", lvl: 2, slot: "weapon", heroType: "warrior" }, price: 400 },
+  { id: "demo2", seller: "Jugador Demo B", item: { name: "Arco Arquero", tier: "Épico", lvl: 1, slot: "weapon", heroType: "archer" }, price: 900 },
+  { id: "demo3", seller: "Jugador Demo C", item: { name: "Escudo Caballero", tier: "Común", lvl: 3, slot: "shield", heroType: "knight" }, price: 150 }
+];
+let marketSoldDemo = [];
+
+function marketSuggestedPrice(item) {
+  return 100 * (TIER_ORDER.indexOf(item.tier) + 1) * item.lvl;
+}
+
+function marketPublish(idx) {
+  const input = document.getElementById('price-' + idx);
+  const price = parseInt(input ? input.value : "", 10);
+  if (!price || price < 1) { alert("Escribe un precio de prueba mayor a 0."); return; }
+  const item = state.bag.splice(idx, 1)[0];
+  state.myListings.push({ id: makeId(), item: item, price: price });
+  playSound("click");
+  updateUI();
+  renderBag();
+  renderMarket();
+}
+
+function marketCancel(id) {
+  const idx = state.myListings.findIndex(l => l.id === id);
+  if (idx < 0) return;
+  if (state.bag.length >= getMaxBagSize()) { alert("Tu mochila está llena. Libera espacio primero."); return; }
+  const listing = state.myListings.splice(idx, 1)[0];
+  state.bag.push(listing.item);
+  updateUI();
+  renderBag();
+  renderMarket();
+}
+
+function marketSimulateSale(id) {
+  const idx = state.myListings.findIndex(l => l.id === id);
+  if (idx < 0) return;
+  const listing = state.myListings.splice(idx, 1)[0];
+  const received = Math.round(listing.price * (1 - MARKET_FEE));
+  state.gems += received;
+  alert("🧪 [PRUEBA] Vendiste " + listing.item.name + ". Recibes " + received + " gemas de prueba (comisión 5%).");
+  updateUI();
+  renderMarket();
+}
+
+function marketBuyDemo(id) {
+  const offer = MOCK_LISTINGS.find(o => o.id === id);
+  if (!offer || marketSoldDemo.includes(id)) return;
+  if (state.gems < offer.price) { alert("No tienes gemas de prueba suficientes."); return; }
+  if (state.bag.length >= getMaxBagSize()) { alert("Tu mochila está llena. Libera espacio primero."); return; }
+  state.gems -= offer.price;
+  state.bag.push(Object.assign({}, offer.item));
+  marketSoldDemo.push(id);
+  alert("🧪 [PRUEBA] Compraste " + offer.item.name + " por " + offer.price + " gemas de prueba.");
+  updateUI();
+  renderBag();
+  renderMarket();
+}
+
+function renderMarket() {
+  const box = document.getElementById('market-section');
+  if (!box) return;
+  const tag = (item) => '<span class="tier-' + item.tier + '">(' + item.tier + ' Lvl ' + item.lvl + ')</span>';
+  const label = (item) => '<b>' + item.name + ' [' + (CLASS_LABELS[item.heroType] || "") + ']</b> ' + tag(item);
+
+  let html = '<h3 style="font-size:13px;">🏪 Mercado P2P (PRUEBA: gemas de prueba, sin dinero real)</h3>';
+
+  html += '<div class="card"><h4 style="font-size:13px; margin-bottom:6px;">📤 Publicar mi equipo</h4>';
+  if (state.bag.length === 0) {
+    html += '<p style="font-size:11px; color:var(--muted);">Tu mochila está vacía.</p>';
+  }
+  state.bag.forEach((item, idx) => {
+    html += '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:5px 0; border-bottom:1px solid #334155; font-size:11px;">'
+      + '<span>' + label(item) + '</span>'
+      + '<span style="display:flex; gap:4px; align-items:center;">'
+      + '<input id="price-' + idx + '" type="number" min="1" value="' + marketSuggestedPrice(item) + '" style="width:70px;">'
+      + '<button class="badge" style="background:#22c55e; color:#000; border:none; cursor:pointer;" onclick="marketPublish(' + idx + ')">Publicar (prueba)</button>'
+      + '</span></div>';
+  });
+  html += '</div>';
+
+  html += '<div class="card"><h4 style="font-size:13px; margin-bottom:6px;">📋 Mis ventas</h4>';
+  if (state.myListings.length === 0) {
+    html += '<p style="font-size:11px; color:var(--muted);">No tienes ventas publicadas.</p>';
+  }
+  state.myListings.forEach(l => {
+    html += '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:5px 0; border-bottom:1px solid #334155; font-size:11px;">'
+      + '<span>' + label(l.item) + ' — ' + l.price + ' 💎</span>'
+      + '<span style="display:flex; gap:4px;">'
+      + '<button class="badge" style="background:#fbbf24; color:#000; border:none; cursor:pointer;" onclick="marketSimulateSale(\'' + l.id + '\')">Simular venta</button>'
+      + '<button class="badge" style="background:#ef4444; color:#fff; border:none; cursor:pointer;" onclick="marketCancel(\'' + l.id + '\')">Cancelar</button>'
+      + '</span></div>';
+  });
+  html += '</div>';
+
+  html += '<div class="card"><h4 style="font-size:13px; margin-bottom:6px;">🛒 Ventas de otros jugadores (simuladas)</h4>';
+  MOCK_LISTINGS.forEach(o => {
+    const sold = marketSoldDemo.includes(o.id);
+    html += '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:5px 0; border-bottom:1px solid #334155; font-size:11px;">'
+      + '<span>' + label(o.item) + ' — ' + o.price + ' 💎 <span style="color:var(--muted);">(' + o.seller + ')</span></span>'
+      + (sold
+          ? '<span style="color:var(--muted);">Vendido</span>'
+          : '<button class="badge" style="background:#3b82f6; color:#fff; border:none; cursor:pointer;" onclick="marketBuyDemo(\'' + o.id + '\')">Comprar (prueba)</button>')
+      + '</div>';
+  });
+  html += '</div>';
+
+  box.innerHTML = html;
+}
+
 function renderShop() {
   const box = document.getElementById('shop-list');
   if (!box) return;
