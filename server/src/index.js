@@ -7,7 +7,7 @@
 
 const ALLOWED_ORIGIN = "https://bumperquest.martinez-rosselyn2521.workers.dev";
 const MAX_BYTES = 200 * 1024;
-const ID_PATTERN = /^[A-Za-z0-9-]{16,64}$/;
+const ID_PATTERN = /^(tg-[0-9]{1,20}|[A-Za-z0-9-]{16,64})$/;
 const AUTH_MAX_AGE = 24 * 60 * 60;
 const BAG_LIMIT = 40;
 const enc = new TextEncoder();
