@@ -4,6 +4,34 @@ let isWaveFailed = false;
 let pvpRivalName = "";
 let entities = [];
 let heroBalls = [];
+
+// Dibujos (hojas de sprites) por clase de héroe. Si una imagen no carga, se usa el círculo de antes.
+const HERO_SPRITE_FILES = {
+  warrior: "assets/guerrero_caminar.png",
+  archer: "assets/arquero_caminar_sheet.png",
+  knight: "assets/caballero_galope_sheet.png",
+  healer: "assets/mago_curador_caminar_sheet.png",
+  mage: "assets/mago_elemental_caminar_sheet.png"
+};
+const heroSpriteImgs = {};
+Object.keys(HERO_SPRITE_FILES).forEach(type => {
+  const img = new Image();
+  img.onload = () => { heroSpriteImgs[type] = img; };
+  img.src = HERO_SPRITE_FILES[type];
+});
+
+// Dibuja el cuadro actual de la animación (fila de arriba = hacia la derecha). Devuelve false si no hay imagen.
+function drawHeroSprite(b, now) {
+  const img = heroSpriteImgs[b.hero.type];
+  if (!img) return false;
+  const cols = 4, rows = 2;
+  const fw = img.width / cols, fh = img.height / rows;
+  const frame = Math.floor(now / 120) % cols;
+  const drawH = 40, drawW = drawH * fw / fh;
+  ctx.drawImage(img, frame * fw, 0, fw, fh, b.x - drawW / 2, b.y - drawH / 2, drawW, drawH);
+  return true;
+}
+
 let projectiles = [];
 let droppedChests = [];
 let particles = [];
@@ -407,11 +435,13 @@ function update() {
 
     ctx.save();
     if (b.isDead) ctx.globalAlpha = 0.35;
-    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-    ctx.fillStyle = b.isDead ? "#475569" : b.hero.color; ctx.fill();
-    ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke();
-    ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(b.isDead ? "💀" : b.hero.name[0], b.x, b.y);
+    if (b.isDead || !drawHeroSprite(b, performance.now())) {
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = b.isDead ? "#475569" : b.hero.color; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText(b.isDead ? "💀" : b.hero.name[0], b.x, b.y);
+    }
     ctx.restore();
 
     ctx.fillStyle = "#0f172a"; ctx.fillRect(b.x - 14, b.y - 22, 28, 4);
