@@ -130,6 +130,12 @@ body.logged-out .top-bar,
 body.logged-out .main-area,
 body.logged-out .nav-bar { display: none !important; }
 
+/* Botón de Telegram: sin fondo negro alrededor */
+#login-tg, #tg-login { display: flex; justify-content: center; }
+#login-tg iframe, #tg-login iframe {
+  background: transparent !important; color-scheme: light; border: 0;
+}
+
 /* Pantalla de inicio de sesión: fondo propio, sin ver el juego */
 .login-screen-full {
   position: fixed; inset: 0; z-index: 2000;
