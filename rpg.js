@@ -161,20 +161,55 @@ function closeProfile() {
 }
 
 function renderProfile() {
-  const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe;
-  const user = tg && tg.user;
+  const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) || null;
+  const who = (session && session.user) ? session.user : tgUserInfo(tgUser);
   const avatar = document.getElementById('profile-avatar');
-  if (user && user.photo_url) {
-    avatar.innerHTML = `<img src="${user.photo_url}" alt="Foto de perfil">`;
+  avatar.textContent = "";
+  if (who && who.photo) {
+    const img = document.createElement('img');
+    img.src = who.photo;
+    img.alt = "Foto de perfil";
+    avatar.appendChild(img);
   } else {
-    avatar.innerHTML = "🙂";
+    avatar.textContent = "🙂";
   }
-  document.getElementById('profile-name').innerText = (user && user.first_name) ? user.first_name : "Jugador";
+  document.getElementById('profile-name').innerText = who ? who.name : "Jugador";
   document.getElementById('profile-league').innerText = getLeagueName(state.trophies);
   document.getElementById('profile-trophies').innerText = state.trophies + " 🏆";
   document.getElementById('sound-toggle').innerText = state.soundOn ? "Sonido: ON" : "Sonido: OFF";
   document.getElementById('volume-range').value = state.volume;
   document.getElementById('volume-label').innerText = state.volume + "%";
+  renderAccount();
+}
+
+function renderAccount() {
+  const info = document.getElementById('account-info');
+  const logoutBtn = document.getElementById('logout-btn');
+  const box = document.getElementById('tg-login');
+  if (session) {
+    info.innerText = "Sesión iniciada con Telegram. Tu progreso se guarda en tu cuenta.";
+    logoutBtn.style.display = "block";
+    box.innerHTML = "";
+    return;
+  }
+  logoutBtn.style.display = "none";
+  if (inTelegram()) {
+    info.innerText = "Entraste desde Telegram: tu cuenta se conecta automáticamente.";
+    box.innerHTML = "";
+    return;
+  }
+  info.innerText = "Sin cuenta. Inicia sesión con Telegram para guardar tu progreso en tu cuenta.";
+  if (!box.hasChildNodes()) {
+    const s = document.createElement('script');
+    s.src = "https://telegram.org/js/telegram-widget.js?22";
+    s.async = true;
+    s.setAttribute('data-telegram-login', 'BumperQuestGameBot');
+    s.setAttribute('data-size', 'large');
+    s.setAttribute('data-radius', '12');
+    s.setAttribute('data-request-access', 'write');
+    s.setAttribute('data-onauth', 'onTelegramAuth(user)');
+    box.appendChild(s);
+  }
 }
 
 // Botones de dinero: por ahora solo muestran un aviso, todavía no hacen nada.
@@ -198,22 +233,45 @@ function setVolume(v) {
 
 loadSoundSettings();
 
-// ====== PROGRESO EN EL SERVIDOR ======
+// ====== CUENTA Y PROGRESO EN EL SERVIDOR ======
 const API_BASE = "https://bumperquest-api.martinez-rosselyn2521.workers.dev";
-let playerId = getPlayerId();
+const SESSION_KEY = "bq_session";
+const ANON_KEY = "bq_player_id";
+let session = readSession();
+let playerId = session ? session.player_id : getAnonId();
 let progressReady = false;
 let saveTimer = null;
 
-function getPlayerId() {
+function readSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return null; }
+}
+
+function makeId() {
+  return (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+}
+
+function getAnonId() {
   let id = null;
-  try { id = localStorage.getItem('bq_player_id'); } catch (e) {}
+  try { id = localStorage.getItem(ANON_KEY); } catch (e) {}
   if (!id) {
-    id = (window.crypto && crypto.randomUUID)
-      ? crypto.randomUUID()
-      : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
-    try { localStorage.setItem('bq_player_id', id); } catch (e) {}
+    id = makeId();
+    try { localStorage.setItem(ANON_KEY, id); } catch (e) {}
   }
   return id;
+}
+
+function authHeaders() {
+  return session ? { authorization: "Bearer " + session.token } : {};
+}
+
+function inTelegram() {
+  return !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
+}
+
+function tgUserInfo(u) {
+  return u ? { name: u.first_name || "Jugador", photo: u.photo_url || null } : null;
 }
 
 function buildProgress() {
@@ -243,20 +301,24 @@ function applyProgress(p) {
   }
 }
 
+function refreshAfterProgress() {
+  spawnWave(true);
+  syncEntities();
+  renderHeroes();
+  renderBag();
+  renderUpgradeList();
+  renderSkills();
+  updateUI();
+}
+
 async function loadProgress() {
   try {
-    const res = await fetch(`${API_BASE}/api/player/${playerId}`);
+    const res = await fetch(API_BASE + "/api/player/" + playerId, { headers: authHeaders() });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     if (data.progress) applyProgress(data.progress);
     progressReady = true;
-    spawnWave(true);
-    syncEntities();
-    renderHeroes();
-    renderBag();
-    renderUpgradeList();
-    renderSkills();
-    updateUI();
+    refreshAfterProgress();
     saveProgressNow();
   } catch (e) {
     console.warn("No se pudo conectar con el servidor. El progreso no se guardará en esta sesión.", e);
@@ -264,11 +326,11 @@ async function loadProgress() {
 }
 
 function saveProgressNow() {
-  if (!progressReady) return;
+  if (!progressReady) return Promise.resolve();
   clearTimeout(saveTimer);
-  fetch(`${API_BASE}/api/player/${playerId}`, {
+  return fetch(API_BASE + "/api/player/" + playerId, {
     method: "PUT",
-    headers: { "content-type": "application/json" },
+    headers: Object.assign({ "content-type": "application/json" }, authHeaders()),
     body: JSON.stringify({ progress: buildProgress() }),
     keepalive: true
   }).catch(e => console.warn("No se pudo guardar el progreso.", e));
@@ -278,6 +340,58 @@ function scheduleSave() {
   if (!progressReady) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveProgressNow, 1500);
+}
+
+// Inicia sesión con Telegram: une el progreso del navegador con la cuenta.
+async function authenticate(path, payload, who) {
+  try {
+    await saveProgressNow();
+    const res = await fetch(API_BASE + path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(Object.assign({ anon_id: getAnonId() }, payload))
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    session = { token: data.token, player_id: data.player_id, user: who };
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+    playerId = data.player_id;
+    if (data.progress) applyProgress(data.progress);
+    progressReady = true;
+    refreshAfterProgress();
+    if (!data.progress) saveProgressNow();
+    return true;
+  } catch (e) {
+    console.warn("No se pudo iniciar sesión con Telegram.", e);
+    return false;
+  }
+}
+
+// Dentro de Telegram, el inicio de sesión es automático.
+async function initProgress() {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (!session && inTelegram()) {
+    const ok = await authenticate("/api/auth/webapp", { initData: tg.initData },
+      tgUserInfo(tg.initDataUnsafe && tg.initDataUnsafe.user));
+    if (ok) { renderProfile(); return; }
+  }
+  await loadProgress();
+}
+
+// Lo llama el botón de Telegram en la web.
+window.onTelegramAuth = function (user) {
+  authenticate("/api/auth/telegram", { user: user }, tgUserInfo(user)).then(ok => {
+    if (ok) renderProfile();
+  });
+};
+
+function logout() {
+  if (!confirm("¿Cerrar sesión? Tu progreso de cuenta se queda guardado en el servidor.")) return;
+  try {
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.setItem(ANON_KEY, makeId());
+  } catch (e) {}
+  location.reload();
 }
 
 window.addEventListener('beforeunload', saveProgressNow);

@@ -509,4 +509,4 @@ function switchTab(tabId, el) {
 }
 
 resizeCanvas(); spawnWave(true); syncEntities(); updateUI(); update();
-loadProgress();
+initProgress();
