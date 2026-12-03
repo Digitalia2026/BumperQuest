@@ -1,4 +1,4 @@
-const GAME_DATA = {
+ const GAME_DATA = {
   tiers: {
     "Común": { mult: 1.0, color: "#cbd5e1" },
     "Raro": { mult: 1.5, color: "#4ade80" },
@@ -18,10 +18,10 @@ const GAME_DATA = {
 
   heroes: [
     { id: 0, name: "Guerrero", type: "warrior", color: "#ef4444", strongAgainst: "archer", weakAgainst: "mage", maxHp: 140, baseAtk: 10, baseDef: 6, baseSpd: 3.0, cost: 0, unlocked: true, desc: "Tanque. +50% daño vs Arqueros." },
-    { id: 1, name: "Arquero", type: "archer", color: "#22c55e", strongAgainst: "mage", weakAgainst: "warrior", maxHp: 85, baseAtk: 12, baseDef: 2, baseSpd: 4.5, cost: 60, unlocked: false, desc: "Dispara flechas. +50% daño vs Magos." },
-    { id: 2, name: "Caballero", type: "knight", color: "#f59e0b", strongAgainst: "archer", weakAgainst: "warrior", maxHp: 110, baseAtk: 11, baseDef: 4, baseSpd: 5.5, cost: 120, unlocked: false, desc: "Veloz. +50% daño vs Arqueros." },
-    { id: 3, name: "Mago Curador", type: "healer", color: "#10b981", strongAgainst: "none", weakAgainst: "archer", maxHp: 95, baseAtk: 6, baseDef: 3, baseSpd: 3.6, cost: 180, unlocked: false, desc: "Lanza hechizos curativos a aliados." },
-    { id: 4, name: "Mago Elemental", type: "mage", color: "#3b82f6", strongAgainst: "warrior", weakAgainst: "archer", maxHp: 80, baseAtk: 14, baseDef: 2, baseSpd: 3.8, cost: 250, unlocked: false, desc: "Bolas arcanas. +50% daño vs Guerreros." }
+    { id: 1, name: "Arquero", type: "archer", color: "#22c55e", strongAgainst: "mage", weakAgainst: "warrior", maxHp: 85, baseAtk: 12, baseDef: 2, baseSpd: 4.5, cost: 300, unlocked: false, desc: "Dispara flechas. +50% daño vs Magos." },
+    { id: 2, name: "Caballero", type: "knight", color: "#f59e0b", strongAgainst: "archer", weakAgainst: "warrior", maxHp: 110, baseAtk: 11, baseDef: 4, baseSpd: 5.5, cost: 500, unlocked: false, desc: "Veloz. +50% daño vs Arqueros." },
+    { id: 3, name: "Mago Curador", type: "healer", color: "#10b981", strongAgainst: "none", weakAgainst: "archer", maxHp: 95, baseAtk: 6, baseDef: 3, baseSpd: 3.6, cost: 750, unlocked: false, desc: "Lanza hechizos curativos a aliados." },
+    { id: 4, name: "Mago Elemental", type: "mage", color: "#3b82f6", strongAgainst: "warrior", weakAgainst: "archer", maxHp: 80, baseAtk: 14, baseDef: 2, baseSpd: 3.8, cost: 1200, unlocked: false, desc: "Bolas arcanas. +50% daño vs Guerreros." }
   ],
 
   worlds: [
