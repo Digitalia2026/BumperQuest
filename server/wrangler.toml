@@ -1,0 +1,11 @@
+# Configuración del servidor de Bumper Quest en Cloudflare Workers.
+# "database_id" queda pendiente hasta crear la base de datos en Cloudflare.
+
+name = "bumperquest-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bumperquest"
+database_id = "PENDIENTE"
