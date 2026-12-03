@@ -198,6 +198,90 @@ function setVolume(v) {
 
 loadSoundSettings();
 
+// ====== PROGRESO EN EL SERVIDOR ======
+const API_BASE = "https://bumperquest-api.martinez-rosselyn2521.workers.dev";
+let playerId = getPlayerId();
+let progressReady = false;
+let saveTimer = null;
+
+function getPlayerId() {
+  let id = null;
+  try { id = localStorage.getItem('bq_player_id'); } catch (e) {}
+  if (!id) {
+    id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    try { localStorage.setItem('bq_player_id', id); } catch (e) {}
+  }
+  return id;
+}
+
+function buildProgress() {
+  return {
+    gold: state.gold, gems: state.gems, wheat: state.wheat, wood: state.wood, iron: state.iron,
+    chests: state.chests, trophies: state.trophies, arenaTickets: state.arenaTickets,
+    currentWorld: state.currentWorld, maxWorldUnlocked: state.maxWorldUnlocked,
+    skills: state.skills, bag: state.bag,
+    heroes: state.heroes.map(h => ({ id: h.id, unlocked: h.unlocked, activeInTeam: h.activeInTeam, gear: h.gear }))
+  };
+}
+
+function applyProgress(p) {
+  ["gold", "gems", "wheat", "wood", "iron", "chests", "trophies", "arenaTickets", "currentWorld", "maxWorldUnlocked"].forEach(k => {
+    if (typeof p[k] === "number") state[k] = p[k];
+  });
+  if (p.skills && typeof p.skills === "object") state.skills = p.skills;
+  if (Array.isArray(p.bag)) state.bag = p.bag;
+  if (Array.isArray(p.heroes)) {
+    p.heroes.forEach(saved => {
+      const hero = state.heroes.find(h => h.id === saved.id);
+      if (!hero) return;
+      hero.unlocked = hero.id === 0 ? true : !!saved.unlocked;
+      hero.activeInTeam = !!saved.activeInTeam;
+      if (saved.gear && typeof saved.gear === "object") hero.gear = saved.gear;
+    });
+  }
+}
+
+async function loadProgress() {
+  try {
+    const res = await fetch(`${API_BASE}/api/player/${playerId}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (data.progress) applyProgress(data.progress);
+    progressReady = true;
+    spawnWave(true);
+    syncEntities();
+    renderHeroes();
+    renderBag();
+    renderUpgradeList();
+    renderSkills();
+    updateUI();
+    saveProgressNow();
+  } catch (e) {
+    console.warn("No se pudo conectar con el servidor. El progreso no se guardará en esta sesión.", e);
+  }
+}
+
+function saveProgressNow() {
+  if (!progressReady) return;
+  clearTimeout(saveTimer);
+  fetch(`${API_BASE}/api/player/${playerId}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ progress: buildProgress() }),
+    keepalive: true
+  }).catch(e => console.warn("No se pudo guardar el progreso.", e));
+}
+
+function scheduleSave() {
+  if (!progressReady) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveProgressNow, 1500);
+}
+
+window.addEventListener('beforeunload', saveProgressNow);
+
 function updateUI() {
   document.getElementById('res-gold').innerText = state.gold.toLocaleString();
   const gemsEl = document.getElementById('res-gems');
@@ -230,6 +314,7 @@ function updateUI() {
 
   const powerEl = document.getElementById('team-power');
   if (powerEl) powerEl.innerText = getTeamPower();
+  scheduleSave();
 
   renderHeroes();
   renderBag();
