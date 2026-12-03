@@ -508,5 +508,13 @@ function switchTab(tabId, el) {
   if (tabId === 'shop') renderShop();
 }
 
-resizeCanvas(); spawnWave(true); syncEntities(); updateUI(); update();
+resizeCanvas(); spawnWave(true); syncEntities(); updateUI();
+let gameStarted = false;
+function startGame() {
+  if (gameStarted) return;
+  gameStarted = true;
+  resizeCanvas();
+  syncEntities();
+  update();
+}
 initProgress();

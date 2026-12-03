@@ -211,6 +211,7 @@ function mountWidget(box) {
 }
 
 function showLoginScreen() {
+  document.body.classList.add('logged-out');
   document.getElementById('login-screen').style.display = 'flex';
   const note = document.getElementById('login-note');
   if (inTelegram()) {
@@ -219,6 +220,12 @@ function showLoginScreen() {
     note.innerText = "";
     mountWidget(document.getElementById('login-tg'));
   }
+}
+
+function enterGame() {
+  document.body.classList.remove('logged-out');
+  document.getElementById('login-screen').style.display = 'none';
+  if (typeof startGame === 'function') startGame();
 }
 
 function showLoginError(msg) {
@@ -339,8 +346,11 @@ async function loadProgress() {
     progressReady = true;
     refreshAfterProgress();
     saveProgressNow();
+    enterGame();
   } catch (e) {
-    console.warn("No se pudo conectar con el servidor. El progreso no se guardará en esta sesión.", e);
+    console.warn("No se pudo conectar con el servidor.", e);
+    showLoginScreen();
+    showLoginError("No se pudo conectar con el servidor. Inténtalo de nuevo.");
   }
 }
 
@@ -379,7 +389,7 @@ async function authenticate(path, payload, who) {
     progressReady = true;
     refreshAfterProgress();
     if (!data.progress) saveProgressNow();
-    document.getElementById('login-screen').style.display = 'none';
+    enterGame();
     return true;
   } catch (e) {
     console.warn("No se pudo iniciar sesión con Telegram.", e);
