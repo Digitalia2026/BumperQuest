@@ -77,6 +77,20 @@ function toggleVip() {
   updateUI();
 }
 
+function openInBrowser() {
+  const urlActual = window.location.href;
+
+  if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) {
+    try {
+      window.Telegram.WebApp.openLink(urlActual, { try_browser: true, external: true });
+    } catch (e) {
+      window.open(urlActual, '_blank');
+    }
+  } else {
+    window.open(urlActual, '_blank');
+  }
+}
+
 function updateUI() {
   document.getElementById('res-gold').innerText = state.gold.toLocaleString();
   const gemsEl = document.getElementById('res-gems');
@@ -244,7 +258,6 @@ function openLootChest() {
   }
   updateUI();
 }
-
 function renderBag() {
   const bagBox = document.getElementById('bag-list');
   const bagCount = document.getElementById('bag-count');
