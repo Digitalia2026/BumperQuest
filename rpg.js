@@ -333,6 +333,18 @@ function refreshAfterProgress() {
   updateUI();
 }
 
+// TEMPORAL (prueba): saldo de gemas de prueba para probar todos los personajes.
+// Se da una vez por pestaña. Para quitarlo: borrar este bloque y la línea marcada como TEMPORAL en loadProgress.
+const TEST_GEMS_TEMP = 5000;
+function applyTestGemsOnce() {
+  const key = "bq_test_gems_" + playerId;
+  if (sessionStorage.getItem(key)) return;
+  state.gems += TEST_GEMS_TEMP;
+  sessionStorage.setItem(key, "1");
+  scheduleSave();
+}
+// FIN TEMPORAL
+
 async function loadProgress() {
   try {
     const res = await fetch(API_BASE + "/api/player/" + playerId, { headers: authHeaders() });
@@ -345,6 +357,7 @@ async function loadProgress() {
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     if (data.progress) applyProgress(data.progress);
+    applyTestGemsOnce(); // TEMPORAL (prueba) — quitar esta línea junto con el bloque de abajo
     progressReady = true;
     refreshAfterProgress();
     saveProgressNow();
