@@ -132,8 +132,15 @@ Servidor (carpeta `server/`, fuera del juego):
 - Primero pruebas locales del juego, probando solo (sin jugadores reales).
 - Después, conectar el juego al servidor para guardar y leer el progreso.
 
+Fase 1 de perfil (hecha):
+- ✅ Botón "👤 Perfil" con ventana: foto de Telegram (si se abre desde Telegram) o muñeco por defecto, nombre, liga y trofeos.
+- ✅ Wallet dentro del perfil: "Conectar Wallet" cambia a "Desconectar Wallet" al conectar.
+- ✅ Sonido: botón ON/OFF y control de volumen. Los sonidos se generan en el navegador (sin archivos de audio). Ajustes guardados en el navegador.
+- ✅ Botones de Gemas y GRAM (Cambiar, Depositar, Retirar, Historial): solo interfaz, muestran "próximamente".
+
 **Pendiente:**
 - 🔄 Pruebas locales del juego por parte del dueño del proyecto.
+- 🔄 Detalle menor en `game.js`: la lista de efectos de texto borra elementos mientras la recorre (puede saltarse algunos). No causa la lentitud medida. Se corrige con aprobación.
 - 🔄 Conectar el juego web al servidor (guardar y leer progreso). Requiere "Aprobado".
 - 🔄 Panel de Telegram (dashboard), después de conectar el juego.
 - 🔄 VIP: el botón de la barra superior activa el VIP gratis (`toggleVip()` en `rpg.js`). Se deja así para pruebas. Antes de jugadores reales: el VIP solo se activa con la compra de 5 GRAM, y dura 30 días.
