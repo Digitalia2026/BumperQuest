@@ -11,6 +11,8 @@
     </button>
   `;
 
+  const button = document.getElementById('connect-telegram-wallet');
+
   const status = document.createElement('div');
   status.id = 'wallet-status';
   status.textContent = 'Wallet desconectada';
@@ -34,7 +36,12 @@
     }
   };
 
+  let connected = false;
+
   ui.onStatusChange(wallet => {
+    connected = !!wallet;
+    button.textContent = connected ? 'Desconectar Wallet' : 'Conectar Wallet';
+
     if (!wallet) {
       status.textContent = 'Wallet desconectada';
       return;
@@ -47,16 +54,20 @@
       address.slice(0, 6) + '...' + address.slice(-6);
   });
 
-  document.getElementById('connect-telegram-wallet')
-    .addEventListener('click', async () => {
-      try {
-        status.textContent = 'Abriendo Wallet...';
-        await ui.openSingleWalletModal('telegram-wallet');
-      } catch (error) {
-        console.error('Error conectando Wallet:', error);
-        status.textContent = 'No se pudo abrir la Wallet. Inténtalo de nuevo.';
+  button.addEventListener('click', async () => {
+    try {
+      if (connected) {
+        await ui.disconnect();
+        status.textContent = 'Wallet desconectada';
+        return;
       }
-    });
+      status.textContent = 'Abriendo Wallet...';
+      await ui.openSingleWalletModal('telegram-wallet');
+    } catch (error) {
+      console.error('Error con la Wallet:', error);
+      status.textContent = 'No se pudo completar la acción. Inténtalo de nuevo.';
+    }
+  });
 
   window.bumperQuestWallet = ui;
 })();

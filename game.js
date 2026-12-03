@@ -380,6 +380,7 @@ function update() {
 
           dmg = Math.round(dmg);
           e.hp -= dmg;
+          playSound("hit");
           particles.push({ x: e.x, y: e.y - 14, text: isCrit ? `💥-${dmg}` : `-${dmg}`, color: isCrit ? "#fde047" : b.hero.color, life: 28 });
 
           if (e.isEnemy && e.hp > 0) {

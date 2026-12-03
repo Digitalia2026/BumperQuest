@@ -2,6 +2,7 @@
   gold: 120, gems: 10, wheat: 15, wood: 30, iron: 25,
   chests: 2, trophies: 0, arenaTickets: 5,
   isVip: false,
+  soundOn: true, volume: 70,
   currentWorld: 1, maxWorldUnlocked: 1, wave: 1,
   skills: {},
   bag: [],
@@ -90,6 +91,106 @@ function openInBrowser() {
     window.open(urlActual, '_blank');
   }
 }
+
+// ====== PERFIL Y SONIDO ======
+let audioCtx = null;
+let lastHitSound = 0;
+
+function loadSoundSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('bq_sound') || 'null');
+    if (saved) {
+      state.soundOn = saved.soundOn !== false;
+      if (typeof saved.volume === 'number') state.volume = saved.volume;
+    }
+  } catch (e) { /* si no se puede leer, se usan los valores por defecto */ }
+}
+
+function saveSoundSettings() {
+  try {
+    localStorage.setItem('bq_sound', JSON.stringify({ soundOn: state.soundOn, volume: state.volume }));
+  } catch (e) { /* si no se puede guardar, el ajuste dura solo esta sesión */ }
+}
+
+// Sonidos creados con el propio navegador (no necesita archivos de audio).
+function playSound(kind) {
+  if (!state.soundOn || state.volume <= 0) return;
+  if (kind === "hit") {
+    const now = Date.now();
+    if (now - lastHitSound < 90) return;
+    lastHitSound = now;
+  }
+  const notes = {
+    hit:   [[220, 0.06, "square"]],
+    click: [[880, 0.05, "sine"]],
+    chest: [[523, 0.10, "triangle"], [659, 0.10, "triangle"], [784, 0.16, "triangle"]],
+    win:   [[523, 0.12, "sine"], [659, 0.12, "sine"], [784, 0.20, "sine"]],
+    lose:  [[330, 0.15, "sawtooth"], [196, 0.30, "sawtooth"]]
+  };
+  const seq = notes[kind];
+  if (!seq) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const vol = (state.volume / 100) * 0.15;
+    let t = audioCtx.currentTime;
+    seq.forEach(([freq, dur, type]) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur);
+      t += dur;
+    });
+  } catch (e) { /* si el navegador no tiene audio, el juego sigue igual */ }
+}
+
+function openProfile() {
+  renderProfile();
+  document.getElementById('profile-modal').style.display = 'flex';
+  playSound("click");
+}
+
+function closeProfile() {
+  document.getElementById('profile-modal').style.display = 'none';
+}
+
+function renderProfile() {
+  const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe;
+  const user = tg && tg.user;
+  const avatar = document.getElementById('profile-avatar');
+  if (user && user.photo_url) {
+    avatar.innerHTML = `<img src="${user.photo_url}" alt="Foto de perfil">`;
+  } else {
+    avatar.innerHTML = "🙂";
+  }
+  document.getElementById('profile-name').innerText = (user && user.first_name) ? user.first_name : "Jugador";
+  document.getElementById('profile-league').innerText = getLeagueName(state.trophies);
+  document.getElementById('profile-trophies').innerText = state.trophies + " 🏆";
+  document.getElementById('sound-toggle').innerText = state.soundOn ? "Sonido: ON" : "Sonido: OFF";
+  document.getElementById('volume-range').value = state.volume;
+  document.getElementById('volume-label').innerText = state.volume + "%";
+}
+
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  saveSoundSettings();
+  renderProfile();
+  playSound("click");
+}
+
+function setVolume(v) {
+  state.volume = Number(v);
+  saveSoundSettings();
+  document.getElementById('volume-label').innerText = state.volume + "%";
+}
+
+loadSoundSettings();
 
 function updateUI() {
   document.getElementById('res-gold').innerText = state.gold.toLocaleString();
@@ -228,6 +329,7 @@ function openLootChest() {
   }
 
   state.chests--;
+  playSound("chest");
   const gearDropChance = state.isVip ? 9 : 6;
   const gemDropChance  = state.isVip ? 10.5 : 7;
   const roll = Math.random() * 100;

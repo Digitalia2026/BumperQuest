@@ -15,12 +15,10 @@
   <div class="league-bar">
     <span id="league-name">🥉 Liga Bronce</span>
     <button class="badge" style="background:#0f172a; color:#38bdf8; border:1px solid #38bdf8; cursor:pointer;" onclick="openInBrowser()">🌐 Ver en Navegador</button>
+    <button class="badge" style="background:#334155; color:#fff; border:none; cursor:pointer;" onclick="openProfile()">👤 Perfil</button>
     <button id="vip-badge" class="badge" style="background:#334155; color:#fff; border:none; cursor:pointer;" onclick="toggleVip()">👑 Activar VIP</button>
     <span id="league-trophies" style="color:#fbbf24;">0 🏆</span>
   </div>
-
-  <!-- Conexión de billetera -->
-  <div id="ton-connect"></div>
 
   <!-- Barra Superior de Recursos -->
   <div class="top-bar">
@@ -131,6 +129,39 @@
     <button class="nav-btn" onclick="switchTab('craft', this)">🔨 Forja</button>
     <button class="nav-btn" onclick="switchTab('market', this)">🏆 Arena</button>
     <button class="nav-btn" onclick="switchTab('shop', this)" style="color:#38bdf8;">💎 Tienda</button>
+  </div>
+
+  <!-- Perfil del jugador (ventana emergente) -->
+  <div id="profile-modal" class="modal-overlay" style="display:none;" onclick="if (event.target === this) closeProfile()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:15px;">👤 Perfil</h3>
+        <button class="badge" style="background:#334155; color:#fff; border:none; cursor:pointer;" onclick="closeProfile()">✖</button>
+      </div>
+
+      <div class="profile-head">
+        <div id="profile-avatar" class="profile-avatar">🙂</div>
+        <div>
+          <div id="profile-name" style="font-weight:bold;">Jugador</div>
+          <div id="profile-league" style="font-size:12px; color:var(--muted);">🥉 Liga Bronce</div>
+          <div id="profile-trophies" style="font-size:12px; color:#fbbf24;">0 🏆</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="font-size:13px; margin-bottom:6px;">💳 Wallet</h4>
+        <div id="ton-connect"></div>
+      </div>
+
+      <div class="card">
+        <h4 style="font-size:13px; margin-bottom:6px;">🔊 Sonido</h4>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button id="sound-toggle" class="btn btn-blue" style="padding:8px 12px; font-size:12px;" onclick="toggleSound()">Sonido: ON</button>
+          <input id="volume-range" type="range" min="0" max="100" value="70" style="flex:1;" oninput="setVolume(this.value)">
+          <span id="volume-label" style="font-size:12px; min-width:36px;">70%</span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Archivos del juego -->
