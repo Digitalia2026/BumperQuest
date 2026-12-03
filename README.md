@@ -5,6 +5,13 @@
 > Este documento explica cómo trabajar en este proyecto, las reglas estrictas y el estado actual.
 > **Claude tiene acceso de lectura y escritura a este repositorio de GitHub.**
 
+## 🧪 FASE ACTUAL: PRUEBA (regla principal)
+
+- Estamos en **fase de prueba**. Solo se trabaja en **interfaz y botones de prueba**.
+- **Nada de dinero real ni economía real** (ni GRAM real, ni retiros, ni depósitos reales, ni mercado con dinero real).
+- Cualquier cambio de dinero real o economía real se hace **solo cuando el dueño lo pida explícitamente**.
+- Si una parte de este README dice lo contrario, esta regla manda.
+
 ---
 
 ## 👤 Sobre el dueño del proyecto
@@ -100,7 +107,7 @@
 
 ### Modo de pago
 - **Modo SIMULADO activado** mientras estamos en pruebas. El botón funciona, da mensaje de éxito, pero **no envía GRAM real**.
-- Cuando estemos listos, se activa el **pago real** a la wallet: UQBQewGESnxUTWHqJN5OF0CBDupFMAx9nwDLzxkH8i8lc6bD
+- El **pago real** a la wallet (UQBQewGESnxUTWHqJN5OF0CBDupFMAx9nwDLzxkH8i8lc6bD) **solo se activa cuando el dueño lo pida explícitamente**. Mientras tanto, no se mueve dinero real.
 - 
 ### Botón "Ver en Navegador"
 - Abre el juego en **Chrome/Safari** usando `Telegram.WebApp.openLink` con `try_browser:true` y `external:true`.
@@ -144,7 +151,9 @@ Fase 1 de perfil (hecha):
 - 🔄 Conectar el juego web al servidor (guardar y leer progreso). Requiere "Aprobado".
 - 🔄 Panel de Telegram (dashboard), después de conectar el juego.
 - 🔄 VIP: el botón de la barra superior activa el VIP gratis (`toggleVip()` en `rpg.js`). Se deja así para pruebas. Antes de jugadores reales: el VIP solo se activa con la compra de 5 GRAM, y dura 30 días.
-- 🔄 Pago GRAM real: sigue en modo simulado. Se confirma en el servidor, no en el navegador.
+- 🔄 Pago GRAM real: **solo cuando el dueño lo pida explícitamente**. Hasta entonces sigue en modo simulado.
+- 🔄 Mercado P2P: por ahora solo interfaz con botones de prueba. Cuando el dueño lo pida, se diseña con gemas (sin dinero real).
+- 🔄 Retiros de gemas a GRAM: **bloqueados** hasta que el dueño lo pida. Requieren antes economía validada en el servidor, depósitos verificados y revisión legal.
 - 🔄 Ajuste de la pool interna de Gemas.
 - 🔄 Conectar el servidor a GitHub para que se publique solo (opcional, Workers Builds).
 
