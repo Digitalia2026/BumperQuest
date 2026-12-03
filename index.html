@@ -1,5 +1,4 @@
-
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -24,7 +23,7 @@
   <!-- Barra Superior de Recursos -->
   <div class="top-bar">
     <div class="res-box">🪙 Oro<span class="res-val" id="res-gold">120</span></div>
-    <div class="res-box">💎 Gemas<span class="res-val" id="res-gems">15</span></div>
+    <div class="res-box" style="grid-column: span 2; border-color:#38bdf8;">💎 Gemas<span class="res-val" id="res-gems" style="color:#38bdf8;">10 ($0.03)</span></div>
     <div class="res-box">🌾 Trigo<span class="res-val" id="res-wheat">15</span></div>
     <div class="res-box">🪵 Madera<span class="res-val" id="res-wood">30</span></div>
     <div class="res-box">⛏️ Piedra<span class="res-val" id="res-iron">25</span></div>
@@ -114,15 +113,22 @@
         <div id="ranking-list"></div>
       </div>
     </div>
+
+    <!-- PESTAÑA 6: TIENDA GRAM -->
+    <div id="tab-shop" class="tab-content">
+      <h3 style="font-size:13px;">💎 Tienda GRAM (300 💎 = $1.00 USD)</h3>
+      <div id="shop-list" style="display:flex; flex-direction:column; gap:8px; overflow-y:auto; flex:1;"></div>
+    </div>
   </div>
 
-  <!-- Menú Inferior -->
+  <!-- Menú Inferior (6 pestañas) -->
   <div class="nav-bar">
     <button class="nav-btn active" onclick="switchTab('farm', this)">🌲 Mundos</button>
     <button class="nav-btn" onclick="switchTab('heroes', this)">⚔️ Héroes</button>
     <button class="nav-btn" onclick="switchTab('skills', this)">✨ Skills</button>
     <button class="nav-btn" onclick="switchTab('craft', this)">🔨 Forja</button>
     <button class="nav-btn" onclick="switchTab('market', this)">🏆 Arena</button>
+    <button class="nav-btn" onclick="switchTab('shop', this)" style="color:#38bdf8;">💎 Tienda</button>
   </div>
 
   <!-- Archivos del juego -->
