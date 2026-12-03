@@ -1,0 +1,383 @@
+let state = {
+  gold: 120, gems: 30, wheat: 15, wood: 30, iron: 25,
+  chests: 2, trophies: 0, arenaTickets: 5,
+  isVip: false,
+  currentWorld: 1, maxWorldUnlocked: 1, wave: 1,
+  skills: {},
+  bag: [],
+  heroes: GAME_DATA.heroes.map(h => ({
+    ...h,
+    currentHp: h.maxHp,
+    activeInTeam: h.id === 0,
+    gear: { weapon: null, helmet: null, shield: null, boots: null }
+  }))
+};
+
+const TIER_ORDER = ["Común", "Raro", "Épico", "Legendario", "Mítico"];
+const TIER_COST_MULT = { "Común": 1, "Raro": 2, "Épico": 3, "Legendario": 5, "Mítico": 8 };
+const CLASS_LABELS = {
+  warrior: "Guerrero",
+  archer: "Arquero",
+  knight: "Caballero",
+  healer: "Mago Curador",
+  mage: "Mago Elemental"
+};
+
+const RANKING_BOTS = [
+  { name: "DragonSlayer", trophies: 3250, power: 140 },
+  { name: "LunaArcana", trophies: 1850, power: 95 },
+  { name: "Kaelen_99", trophies: 1120, power: 68 },
+  { name: "ValkiriaPRO", trophies: 640, power: 45 },
+  { name: "SombraVeloz", trophies: 410, power: 32 },
+  { name: "GranjeroRex", trophies: 180, power: 18 },
+  { name: "NovatoFeliz", trophies: 75, power: 10 },
+  { name: "SlimeMaster", trophies: 25, power: 6 }
+];
+
+function getLeagueName(t) {
+  if (t >= 3000) return "👑 Liga Leyenda";
+  if (t >= 1500) return "💎 Liga Diamante";
+  if (t >= 800) return "🥇 Liga Oro";
+  if (t >= 300) return "🥈 Liga Plata";
+  return "🥉 Liga Bronce";
+}
+
+function getGearPower(item) {
+  if (!item) return 0;
+  const tierMult = GAME_DATA.tiers[item.tier].mult;
+  return Math.round((item.base + (item.lvl - 1) * 2) * tierMult);
+}
+
+function getTeamPower() {
+  let total = 0;
+  state.heroes.forEach(h => {
+    if (!h.unlocked || !h.activeInTeam) return;
+    total += Math.round((h.maxHp / 10) + h.baseAtk + h.baseDef);
+    ['weapon', 'helmet', 'shield', 'boots'].forEach(s => { total += getGearPower(h.gear[s]); });
+  });
+  const atkBonus = 1 + (getSkillLvl("atk") * 0.08) + (getSkillLvl("pvpPower") * 0.06);
+  return Math.round(total * atkBonus);
+}
+
+function toggleVip() {
+  state.isVip = !state.isVip;
+  updateUI();
+}
+
+function updateUI() {
+  document.getElementById('res-gold').innerText = state.gold.toLocaleString();
+  document.getElementById('res-gems').innerText = state.gems.toLocaleString();
+  document.getElementById('res-wheat').innerText = state.wheat.toLocaleString();
+  document.getElementById('res-wood').innerText = state.wood.toLocaleString();
+  document.getElementById('res-iron').innerText = state.iron.toLocaleString();
+  document.getElementById('league-name').innerText = getLeagueName(state.trophies);
+  document.getElementById('league-trophies').innerText = state.trophies + " 🏆";
+
+  const vipBtn = document.getElementById('vip-badge');
+  if (vipBtn) {
+    vipBtn.innerText = state.isVip ? "👑 VIP ON (+50% Drop)" : "👑 Activar VIP";
+    vipBtn.style.background = state.isVip ? "#fbbf24" : "#334155";
+    vipBtn.style.color = state.isVip ? "#000" : "#fff";
+  }
+
+  const wData = GAME_DATA.worlds[state.currentWorld - 1];
+  document.getElementById('world-name').innerText = wData.name;
+  document.getElementById('wave-info').innerText = (state.wave === 10 ? "👑 JEFE " : "Oleada ") + state.wave + "/10";
+
+  const wrap = document.getElementById('arena-wrap');
+  if (wrap) { wrap.style.background = wData.bg; wrap.style.borderColor = wData.border; }
+
+  const chestBadge = document.getElementById('chest-count');
+  if (chestBadge) chestBadge.innerText = state.chests;
+
+  const ticketEl = document.getElementById('arena-tickets');
+  if (ticketEl) ticketEl.innerText = state.arenaTickets;
+
+  const powerEl = document.getElementById('team-power');
+  if (powerEl) powerEl.innerText = getTeamPower();
+
+  renderHeroes();
+  renderBag();
+  renderUpgradeList();
+  renderRanking();
+  if (typeof renderSkills === "function") renderSkills();
+}
+
+function changeWorld(dir) {
+  const next = state.currentWorld + dir;
+  if (next < 1 || next > 10) return;
+  if (next > state.maxWorldUnlocked) {
+    alert("🔒 Derrota al Jefe de la Oleada 10 del Mundo " + state.maxWorldUnlocked + " para desbloquearlo.");
+    return;
+  }
+  state.currentWorld = next; state.wave = 1;
+  if (typeof spawnWave === "function") spawnWave(true);
+  updateUI();
+}
+function renderHeroes() {
+  const list = document.getElementById('heroes-list');
+  if (!list) return;
+  list.innerHTML = '';
+  state.heroes.forEach(h => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    const names = GAME_DATA.classGearNames[h.type];
+
+    if (!h.unlocked) {
+      div.innerHTML = `
+        <div class="hero-header">
+          <b>🔒 ${h.name} (${names.weapon})</b>
+          <button class="btn btn-blue" style="padding:5px 10px; font-size:11px;" onclick="unlockHero(${h.id})">Reclutar (${h.gemCost} 💎)</button>
+        </div>
+        <p style="font-size:11px; color:var(--muted);">${h.desc}</p>`;
+    } else {
+      const w = h.gear.weapon, he = h.gear.helmet, sh = h.gear.shield, bo = h.gear.boots;
+      const btnText = h.activeInTeam ? "✅ En Equipo" : "➕ Usar en Arena";
+      const btnStyle = h.activeInTeam ? "background:#22c55e; color:#000;" : "background:#334155; color:#fff;";
+      div.innerHTML = `
+        <div class="hero-header">
+          <b style="color:${h.color}">● ${h.name}</b>
+          <button class="badge" style="border:none; cursor:pointer; ${btnStyle}" onclick="toggleTeam(${h.id})">${btnText}</button>
+        </div>
+        <div class="slots">
+          <div class="slot ${w ? 'tier-'+w.tier : ''}">⚔️ ${names.weapon}<br><b>${w ? w.tier+' Lvl '+w.lvl+' (+'+getGearPower(w)+')' : 'Vacío'}</b></div>
+          <div class="slot ${he ? 'tier-'+he.tier : ''}">🪖 ${names.helmet}<br><b>${he ? he.tier+' Lvl '+he.lvl+' (+'+getGearPower(he)+')' : 'Vacío'}</b></div>
+          <div class="slot ${sh ? 'tier-'+sh.tier : ''}">🛡️ ${names.shield}<br><b>${sh ? sh.tier+' Lvl '+sh.lvl+' (+'+getGearPower(sh)+')' : 'Vacío'}</b></div>
+          <div class="slot ${bo ? 'tier-'+bo.tier : ''}">👢 ${names.boots}<br><b>${bo ? bo.tier+' Lvl '+bo.lvl+' (+'+getGearPower(bo)+')' : 'Vacío'}</b></div>
+        </div>`;
+    }
+    list.appendChild(div);
+  });
+}
+
+function unlockHero(id) {
+  const h = state.heroes[id];
+  if (state.gems >= h.gemCost) {
+    state.gems -= h.gemCost;
+    h.unlocked = true;
+    if (state.heroes.filter(x => x.activeInTeam).length < 3) h.activeInTeam = true;
+    if (typeof syncEntities === "function") syncEntities();
+    updateUI();
+  } else {
+    alert(`💎 Necesitas ${h.gemCost} Gemas para reclutar a ${h.name}.`);
+  }
+}
+
+function toggleTeam(id) {
+  const h = state.heroes[id];
+  if (h.activeInTeam) {
+    if (state.heroes.filter(x => x.activeInTeam).length <= 1) return alert("Mínimo 1 héroe activo.");
+    h.activeInTeam = false;
+  } else {
+    if (state.heroes.filter(x => x.activeInTeam).length >= 3) return alert("Máximo 3 héroes en equipo.");
+    h.activeInTeam = true;
+  }
+  if (typeof syncEntities === "function") syncEntities();
+  updateUI();
+}
+
+function rollChestTier() {
+  const r = Math.random() * 100;
+  const luckBonus = (state.currentWorld * 2) + (getSkillLvl("mythicLuck") * 3);
+  if (r < Math.max(15, 48 - luckBonus)) return "Común";
+  if (r < Math.max(38, 78 - luckBonus)) return "Raro";
+  if (r < Math.max(65, 92 - luckBonus)) return "Épico";
+  if (r < Math.max(88, 97 - getSkillLvl("mythicLuck"))) return "Legendario";
+  return "Mítico";
+}
+
+function openLootChest() {
+  if (state.chests <= 0) {
+    document.getElementById('craft-log').innerText = "❌ No tienes Cofres. ¡Derrota enemigos para conseguir!";
+    return;
+  }
+  const maxBag = getMaxBagSize();
+  if (state.bag.length >= maxBag) {
+    document.getElementById('craft-log').innerText = `🎒 ¡Mochila llena (${state.bag.length}/${maxBag})! Libera espacio primero.`;
+    return;
+  }
+
+  state.chests--;
+  const gearDropChance = state.isVip ? 9 : 6;
+  const roll = Math.random() * 100;
+
+  if (roll < gearDropChance) {
+    const allClasses = ['warrior', 'archer', 'knight', 'healer', 'mage'];
+    const allSlots = ['weapon', 'helmet', 'shield', 'boots'];
+    const heroType = allClasses[Math.floor(Math.random() * allClasses.length)];
+    const slot = allSlots[Math.floor(Math.random() * allSlots.length)];
+    const tier = rollChestTier();
+    const itemName = GAME_DATA.classGearNames[heroType][slot];
+    const heroClassLabel = CLASS_LABELS[heroType];
+
+    state.bag.push({ id: Date.now() + Math.random(), name: itemName, slot: slot, heroType: heroType, tier: tier, lvl: 1, base: 3 });
+    document.getElementById('craft-log').innerHTML = `🎉 ¡BOTÍN RARO! Encontraste <b>${itemName} [${heroClassLabel}] (${tier})</b>`;
+  } else if (roll < 35) {
+    const g = Math.floor(Math.random() * 3) + 1;
+    state.gems += g;
+    document.getElementById('craft-log').innerHTML = `💎 ¡El Cofre contenía <b>+${g} Gemas</b>!`;
+  } else if (roll < 70) {
+    const woodWon = 12 * state.currentWorld;
+    const ironWon = 10 * state.currentWorld;
+    state.wood += woodWon; state.iron += ironWon;
+    document.getElementById('craft-log').innerHTML = `🪵 ¡El Cofre contenía <b>+${woodWon} Madera</b> y <b>+${ironWon} Piedra</b>!`;
+  } else {
+    const goldWon = 55 * state.currentWorld;
+    state.gold += goldWon;
+    document.getElementById('craft-log').innerHTML = `🪙 ¡El Cofre contenía <b>+${goldWon} Oro</b>!`;
+  }
+  updateUI();
+}
+function renderBag() {
+  const bagBox = document.getElementById('bag-list');
+  const bagCount = document.getElementById('bag-count');
+  if (!bagBox) return;
+  if (bagCount) bagCount.innerText = state.bag.length + "/" + getMaxBagSize();
+  bagBox.innerHTML = state.bag.length === 0 ? '<p style="font-size:11px; color:var(--muted);">Tu mochila está vacía. Abre Cofres de Botín para buscar equipo.</p>' : '';
+
+  state.bag.forEach((item, idx) => {
+    const sameCount = state.bag.filter(x => x.name === item.name && x.tier === item.tier).length;
+    const canFuse = sameCount >= 3 && item.tier !== "Mítico";
+    const classLabel = CLASS_LABELS[item.heroType] || "";
+    const row = document.createElement('div');
+    row.style = "display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #334155; font-size:11px;";
+    row.innerHTML = `
+      <span><b>${item.name} [${classLabel}]</b> <span class="tier-${item.tier}">(${item.tier} Lvl ${item.lvl})</span></span>
+      <div style="display:flex; gap:4px;">
+        <button class="badge" style="background:#22c55e; color:#000; border:none;" onclick="equipFromBag(${idx})">Equipar</button>
+        ${canFuse ? `<button class="badge" style="background:#a855f7; color:#fff; border:none;" onclick="fuseItems('${item.name}','${item.tier}','${item.slot}','${item.heroType}')">Fusionar (3)</button>` : ''}
+        <button class="badge" style="background:#ef4444; color:#fff; border:none;" onclick="sellFromBag(${idx})">Vender</button>
+      </div>`;
+    bagBox.appendChild(row);
+  });
+}
+
+function equipFromBag(idx) {
+  const item = state.bag[idx];
+  const target = state.heroes.find(h => h.type === item.heroType);
+  if (!target || !target.unlocked) {
+    const heroName = CLASS_LABELS[item.heroType] || "esa clase";
+    return alert(`🔒 Este objeto es exclusivo para [${heroName}]. ¡Reclútalo con Gemas primero!`);
+  }
+
+  const oldGear = target.gear[item.slot];
+  target.gear[item.slot] = item;
+  state.bag.splice(idx, 1);
+  if (oldGear) state.bag.push(oldGear);
+  if (typeof syncEntities === "function") syncEntities();
+  updateUI();
+}
+
+function fuseItems(name, tier, slot, heroType) {
+  const nextTier = TIER_ORDER[TIER_ORDER.indexOf(tier) + 1];
+  let removed = 0;
+  state.bag = state.bag.filter(x => {
+    if (removed < 3 && x.name === name && x.tier === tier) { removed++; return false; }
+    return true;
+  });
+  state.bag.push({ id: Date.now() + Math.random(), name: name, slot: slot, heroType: heroType, tier: nextTier, lvl: 1, base: 3 });
+  alert(`✨ ¡Fusión exitosa! Obtuviste: ${name} [${CLASS_LABELS[heroType]}] (${nextTier})`);
+  updateUI();
+}
+
+function sellFromBag(idx) {
+  const item = state.bag[idx];
+  const mult = 1 + (getSkillLvl("sellBonus") * 0.15);
+  const val = Math.round((TIER_ORDER.indexOf(item.tier) + 1) * 15 * mult);
+  state.gold += val;
+  state.bag.splice(idx, 1);
+  updateUI();
+}
+
+function getForgeCost(item) {
+  const mult = TIER_COST_MULT[item.tier] || 1;
+  const matDiscount = Math.max(0.5, 1 - (getSkillLvl("forgeCost") * 0.05));
+  const rawGems = Math.max(1, Math.floor((item.lvl * mult) / 2));
+  return {
+    wood: Math.max(1, Math.round(item.lvl * 6 * mult * matDiscount)),
+    iron: Math.max(1, Math.round(item.lvl * 5 * mult * matDiscount)),
+    gems: Math.max(1, rawGems - getSkillLvl("gemSave"))
+  };
+}
+
+function renderUpgradeList() {
+  const box = document.getElementById('upgrade-list');
+  if (!box) return;
+  box.innerHTML = '';
+
+  let hasAnyGear = false;
+
+  state.heroes.forEach(h => {
+    if (!h.unlocked) return;
+    ['weapon', 'helmet', 'shield', 'boots'].forEach(slot => {
+      const item = h.gear[slot];
+      if (!item) return;
+      hasAnyGear = true;
+      const cost = getForgeCost(item);
+      const row = document.createElement('div');
+      row.style = "display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #334155; font-size:11px;";
+      row.innerHTML = `
+        <span><b style="color:${h.color}">[Eq]</b> ${item.name} [${CLASS_LABELS[item.heroType]}] <span class="tier-${item.tier}">(${item.tier} Lvl ${item.lvl})</span></span>
+        <button class="btn" style="padding:4px 7px; font-size:10px;" onclick="forgeEquipped(${h.id}, '${slot}')">🔨 +1 Lvl (${cost.wood}🪵 ${cost.iron}⛏️ ${cost.gems}💎)</button>`;
+      box.appendChild(row);
+    });
+  });
+
+  state.bag.forEach((item, idx) => {
+    hasAnyGear = true;
+    const cost = getForgeCost(item);
+    const row = document.createElement('div');
+    row.style = "display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #334155; font-size:11px;";
+    row.innerHTML = `
+      <span><b style="color:#94a3b8;">[Mochila]</b> ${item.name} [${CLASS_LABELS[item.heroType]}] <span class="tier-${item.tier}">(${item.tier} Lvl ${item.lvl})</span></span>
+      <button class="btn btn-blue" style="padding:4px 7px; font-size:10px;" onclick="forgeBagItem(${idx})">🔨 +1 Lvl (${cost.wood}🪵 ${cost.iron}⛏️ ${cost.gems}💎)</button>`;
+    box.appendChild(row);
+  });
+
+  if (!hasAnyGear) {
+    box.innerHTML = '<p style="font-size:11px; color:var(--muted);">No tienes armas ni armaduras aún. Abre un Cofre de Botín primero.</p>';
+  }
+}
+
+function forgeEquipped(heroId, slot) {
+  const item = state.heroes[heroId].gear[slot];
+  if (!item) return;
+  const cost = getForgeCost(item);
+  if (state.wood >= cost.wood && state.iron >= cost.iron && state.gems >= cost.gems) {
+    state.wood -= cost.wood; state.iron -= cost.iron; state.gems -= cost.gems;
+    item.lvl++;
+    if (typeof syncEntities === "function") syncEntities();
+    document.getElementById('craft-log').innerHTML = `🔨 ¡Forjaste <b>${item.name} [${CLASS_LABELS[item.heroType]}]</b> a <b>Lvl ${item.lvl}</b>!`;
+    updateUI();
+  } else {
+    document.getElementById('craft-log').innerText = `❌ Faltan materiales: ${cost.wood} 🪵 Madera, ${cost.iron} ⛏️ Piedra y ${cost.gems} 💎 Gemas.`;
+  }
+}
+
+function forgeBagItem(idx) {
+  const item = state.bag[idx];
+  if (!item) return;
+  const cost = getForgeCost(item);
+  if (state.wood >= cost.wood && state.iron >= cost.iron && state.gems >= cost.gems) {
+    state.wood -= cost.wood; state.iron -= cost.iron; state.gems -= cost.gems;
+    item.lvl++;
+    document.getElementById('craft-log').innerHTML = `🔨 ¡Forjaste <b>${item.name} [${CLASS_LABELS[item.heroType]}]</b> a <b>Lvl ${item.lvl}</b>!`;
+    updateUI();
+  } else {
+    document.getElementById('craft-log').innerText = `❌ Faltan materiales: ${cost.wood} 🪵 Madera, ${cost.iron} ⛏️ Piedra y ${cost.gems} 💎 Gemas.`;
+  }
+}
+
+function renderRanking() {
+  const list = document.getElementById('ranking-list');
+  if (!list) return;
+  const all = [...RANKING_BOTS, { name: "⭐ TÚ (Jugador)", trophies: state.trophies, isMe: true }];
+  all.sort((a, b) => b.trophies - a.trophies);
+  list.innerHTML = '';
+  all.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.style = `display:flex; justify-content:space-between; padding:6px 8px; border-radius:6px; font-size:12px; margin-bottom:4px; background:${p.isMe ? '#334155' : '#0f172a'}; border:${p.isMe ? '1px solid #f59e0b' : 'none'};`;
+    row.innerHTML = `<span><b>#${i+1}</b> ${p.name}</span><span style="color:#fbbf24; font-weight:bold;">${p.trophies} 🏆</span>`;
+    list.appendChild(row);
+  });
+}
