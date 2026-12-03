@@ -184,35 +184,42 @@ function renderProfile() {
 
 function renderAccount() {
   const info = document.getElementById('account-info');
-  const logoutBtn = document.getElementById('logout-btn');
   const box = document.getElementById('tg-login');
   if (session) {
     info.innerText = "Sesión iniciada con Telegram. Tu progreso se guarda en tu cuenta.";
-    logoutBtn.style.display = "block";
     box.innerHTML = "";
-    return;
-  }
-  logoutBtn.style.display = "none";
-  if (inTelegram()) {
+  } else if (inTelegram()) {
     info.innerText = "Entraste desde Telegram: tu cuenta se conecta automáticamente.";
     box.innerHTML = "";
-    return;
-  }
-  info.innerText = "Sin cuenta. Inicia sesión con Telegram para guardar tu progreso en tu cuenta.";
-  if (!box.hasChildNodes()) {
-    const s = document.createElement('script');
-    s.src = "https://telegram.org/js/telegram-widget.js?22";
-    s.async = true;
-    s.setAttribute('data-telegram-login', 'BumperQuestGameBot');
-    s.setAttribute('data-size', 'large');
-    s.setAttribute('data-radius', '12');
-    s.setAttribute('data-request-access', 'write');
-    s.setAttribute('data-onauth', 'onTelegramAuth(user)');
-    box.appendChild(s);
+  } else {
+    info.innerText = "Sin cuenta. Inicia sesión con Telegram para guardar tu progreso en tu cuenta.";
+    mountWidget(box);
   }
 }
 
-// Botones de dinero: por ahora solo muestran un aviso, todavía no hacen nada.
+function mountWidget(box) {
+  if (!box || box.hasChildNodes()) return;
+  const s = document.createElement('script');
+  s.src = "https://telegram.org/js/telegram-widget.js?22";
+  s.async = true;
+  s.setAttribute('data-telegram-login', 'BumperQuestGameBot');
+  s.setAttribute('data-size', 'large');
+  s.setAttribute('data-radius', '12');
+  s.setAttribute('data-request-access', 'write');
+  s.setAttribute('data-onauth', 'onTelegramAuth(user)');
+  box.appendChild(s);
+}
+
+function showLoginScreen() {
+  if (session || inTelegram()) return;
+  mountWidget(document.getElementById('login-tg'));
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function skipLogin() {
+  document.getElementById('login-screen').style.display = 'none';
+}
+
 function comingSoon(name) {
   playSound("click");
   alert(`🚧 ${name}: próximamente.`);
@@ -360,6 +367,7 @@ async function authenticate(path, payload, who) {
     progressReady = true;
     refreshAfterProgress();
     if (!data.progress) saveProgressNow();
+    document.getElementById('login-screen').style.display = 'none';
     return true;
   } catch (e) {
     console.warn("No se pudo iniciar sesión con Telegram.", e);
@@ -376,6 +384,7 @@ async function initProgress() {
     if (ok) { renderProfile(); return; }
   }
   await loadProgress();
+  if (!session && !inTelegram()) showLoginScreen();
 }
 
 // Lo llama el botón de Telegram en la web.
@@ -386,7 +395,8 @@ window.onTelegramAuth = function (user) {
 };
 
 function logout() {
-  if (!confirm("¿Cerrar sesión? Tu progreso de cuenta se queda guardado en el servidor.")) return;
+  if (!session) { showLoginScreen(); return; }
+  if (!confirm("¿Cerrar sesión?")) return;
   try {
     localStorage.removeItem(SESSION_KEY);
     localStorage.setItem(ANON_KEY, makeId());

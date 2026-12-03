@@ -131,6 +131,16 @@
     <button class="nav-btn" onclick="switchTab('shop', this)" style="color:#38bdf8;">💎 Tienda</button>
   </div>
 
+  <!-- Pantalla de inicio de sesión (al abrir el juego sin cuenta) -->
+  <div id="login-screen" class="modal-overlay" style="display:none;">
+    <div class="modal-box" style="text-align:center; align-items:center;">
+      <h2 style="font-size:20px;">🏰 Bumper Quest</h2>
+      <p style="font-size:13px; color:var(--muted);">Inicia sesión con Telegram para guardar tu progreso en tu cuenta.</p>
+      <div id="login-tg"></div>
+      <button class="btn" style="font-size:12px; margin-top:8px;" onclick="skipLogin()">Jugar sin cuenta por ahora</button>
+    </div>
+  </div>
+
   <!-- Perfil del jugador (ventana emergente) -->
   <div id="profile-modal" class="modal-overlay" style="display:none;" onclick="if (event.target === this) closeProfile()">
     <div class="modal-box">
@@ -157,7 +167,7 @@
         <h4 style="font-size:13px; margin-bottom:6px;">👤 Cuenta</h4>
         <p id="account-info" style="font-size:12px; color:var(--muted); margin-bottom:6px;"></p>
         <div id="tg-login"></div>
-        <button id="logout-btn" class="btn btn-purple" style="display:none; width:100%; font-size:12px; margin-top:6px;" onclick="logout()">Cerrar sesión</button>
+        <button id="logout-btn" class="btn btn-purple" style="width:100%; font-size:12px; margin-top:6px;" onclick="logout()">Cerrar sesión</button>
       </div>
 
       <div class="card">
