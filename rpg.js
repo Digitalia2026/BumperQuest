@@ -3,7 +3,7 @@
   chests: 2, trophies: 0, arenaTickets: 5,
   isVip: false,
   soundOn: true, volume: 70,
-  currentWorld: 1, maxWorldUnlocked: 1, wave: 1,
+  currentWorld: 1, maxWorldUnlocked: 1, wave: 1, missionKills: 0, missionTarget: 30,
   skills: {},
   bag: [],
   myListings: [],
@@ -303,13 +303,14 @@ function buildProgress() {
     gold: state.gold, gems: state.gems, wheat: state.wheat, wood: state.wood, iron: state.iron,
     chests: state.chests, trophies: state.trophies, arenaTickets: state.arenaTickets,
     currentWorld: state.currentWorld, maxWorldUnlocked: state.maxWorldUnlocked,
+    missionKills: state.missionKills, missionTarget: state.missionTarget,
     skills: state.skills, bag: state.bag, myListings: state.myListings,
     heroes: state.heroes.map(h => ({ id: h.id, unlocked: h.unlocked, activeInTeam: h.activeInTeam, gear: h.gear }))
   };
 }
 
 function applyProgress(p) {
-  ["gold", "gems", "wheat", "wood", "iron", "chests", "trophies", "arenaTickets", "currentWorld", "maxWorldUnlocked"].forEach(k => {
+  ["gold", "gems", "wheat", "wood", "iron", "chests", "trophies", "arenaTickets", "currentWorld", "maxWorldUnlocked", "missionKills", "missionTarget"].forEach(k => {
     if (typeof p[k] === "number") state[k] = p[k];
   });
   if (p.skills && typeof p.skills === "object") state.skills = p.skills;
@@ -1141,18 +1142,56 @@ async function buyGramPackage(pkgId) {
   }
 }
 
-// Paneles laterales: escuadrón, objetivo y botín. Se actualiza cada poco tiempo desde game.js.
+// Paneles laterales: progreso de oleada, recompensas, misión, botín y escuadrón.
+const WORLD_RES_ICON = { wood: ["🪵", "Madera"], wheat: ["🌾", "Trigo"], iron: ["⛏️", "Piedra"] };
+const MISSION_REWARD_GEMS = 20;
+const MISSION_STEP = 30;
+
 function renderSidePanels() {
   const setText = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
   const who = document.getElementById('profile-name');
   setText('hud-name', who ? who.innerText : 'Jugador');
+
+  // Progreso de oleada (lee el texto "Oleada X/Y" que ya muestra el juego)
   const wave = document.getElementById('wave-info');
-  setText('wave-side', wave ? wave.innerText.replace('Oleada ', '') : '1/10');
+  const m = wave ? wave.innerText.match(/(\d+)\s*\/\s*(\d+)/) : null;
+  const cur = m ? +m[1] : 1, max = m ? +m[2] : 10;
+  setText('wave-side', cur + "/" + max);
+  const fill = document.getElementById('wave-bar-fill');
+  if (fill) fill.style.width = Math.min(100, (cur / max) * 100) + "%";
   setText('enemy-count', (typeof entities !== 'undefined') ? entities.filter(e => e.isEnemy).length : 0);
+
+  // Recompensas del mundo y probabilidad de cofre
+  const world = GAME_DATA.worlds[state.currentWorld - 1];
+  const drops = document.getElementById('world-drops');
+  if (drops && world) {
+    const res = (world.resLayout || []).filter((v, i, a) => a.indexOf(v) === i);
+    drops.innerHTML = '<span class="drop-chip">🪙 Oro</span>'
+      + res.map(r => WORLD_RES_ICON[r] ? '<span class="drop-chip">' + WORLD_RES_ICON[r][0] + ' ' + WORLD_RES_ICON[r][1] + '</span>' : '').join('')
+      + '<span class="drop-chip">📦 Cofre</span>';
+  }
+  const normal = (0.06 + getSkillLvl("chestDrop") * 0.01) * 100;
+  const boss = (0.35 + getSkillLvl("bossChest") * 0.05) * 100;
+  setText('chest-odds', "Cofre: " + normal.toFixed(0) + "% por enemigo · " + boss.toFixed(0) + "% por jefe");
+
+  // Misión rápida
+  const kills = state.missionKills || 0, target = state.missionTarget || MISSION_STEP;
+  setText('mission-text', "Derrota " + target + " enemigos · Recompensa " + MISSION_REWARD_GEMS + " 💎");
+  setText('mission-prog', Math.min(kills, target) + "/" + target);
+  const mf = document.getElementById('mission-fill');
+  if (mf) mf.style.width = Math.min(100, (kills / target) * 100) + "%";
+  const mb = document.getElementById('mission-btn');
+  if (mb) mb.disabled = kills < target;
+
+  // Botín: contador de cofres
+  setText('chest-badge', state.chests || 0);
+  const chestBtn = document.getElementById('chest-btn');
+  if (chestBtn) chestBtn.classList.toggle('empty', !(state.chests > 0));
   setText('loot-count', state.chests || 0);
   setText('bag-side', state.bag.length + '/' + getMaxBagSize());
   setText('team-power-side', Number(getTeamPower() || 0).toLocaleString());
 
+  // Escuadrón
   const team = state.heroes.filter(h => h.unlocked && h.activeInTeam);
   setText('team-count', team.length ? team.length + ' activos' : '');
   const box = document.getElementById('team-side');
@@ -1171,6 +1210,44 @@ function renderSidePanels() {
       '<div class="team-bar"><div style="width:' + (dead ? 0 : pct) + '%"></div></div>' +
       '<div class="team-sub">' + hpText + '</div></div>';
   }).join('');
+}
+
+// Misión rápida: reclamar premio en gemas y subir la meta
+function claimMission() {
+  const target = state.missionTarget || MISSION_STEP;
+  if ((state.missionKills || 0) < target) return;
+  state.missionKills -= target;
+  state.missionTarget = target + MISSION_STEP;
+  state.gems += MISSION_REWARD_GEMS;
+  playSound("click");
+  updateUI();
+  renderSidePanels();
+}
+
+// Cofre con animación: sacude, destello y después entrega el premio (la lógica de premios es openLootChest)
+function setChestReward(html, pop) {
+  const box = document.getElementById('chest-reward');
+  if (!box) return;
+  box.innerHTML = html;
+  if (pop) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
+}
+
+function openChestAnimated() {
+  const btn = document.getElementById('chest-btn');
+  if (!btn || btn.classList.contains('opening')) return;
+  if (state.chests <= 0) { setChestReward("❌ No tienes cofres. ¡Derrota enemigos para conseguir!", false); return; }
+  const maxBag = getMaxBagSize();
+  if (state.bag.length >= maxBag) { setChestReward("🎒 Mochila llena (" + state.bag.length + "/" + maxBag + "). Libera espacio primero.", false); return; }
+  btn.classList.add('opening');
+  setTimeout(() => {
+    openLootChest();
+    const msg = document.getElementById('craft-log').innerHTML;
+    setChestReward('<div class="cr-title">🎉 ¡Recibiste!</div><div class="cr-text">' + msg + '</div>', true);
+    btn.classList.remove('opening');
+    btn.classList.add('flash');
+    setTimeout(() => btn.classList.remove('flash'), 600);
+    renderSidePanels();
+  }, 600);
 }
 
 // ===== VENTANA DE DETALLE DEL HÉROE (al tocar una tarjeta) =====

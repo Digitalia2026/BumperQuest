@@ -248,6 +248,7 @@ canvas.addEventListener('pointerdown', (e) => {
 
 function killEntity(e, index) {
   if (e.isEnemy) {
+    if (!isPvpMode) state.missionKills = (state.missionKills || 0) + 1;
     if (!isPvpMode) {
       const goldMult = 1 + (getSkillLvl("gold") * 0.12) + (e.isBoss ? getSkillLvl("bossGold") * 0.20 : 0);
       const finalGold = Math.round(e.rewardGold * goldMult);

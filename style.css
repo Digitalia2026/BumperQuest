@@ -405,3 +405,77 @@ body.logged-out .nav-bar { display: none !important; }
 .hr-box[data-tier="Legendario"] { border-color: #fbbf24; color: #fbbf24; }
 .hr-box[data-tier="Mítico"] { border-color: #f43f5e; color: #f43f5e; box-shadow: 0 0 8px rgba(244, 63, 94, 0.35); }
 .hr-slot-lvl { font-size: 9px; color: var(--muted); min-height: 11px; white-space: nowrap; }
+
+/* ===== PANEL IZQUIERDO: progreso, recompensas y misión ===== */
+.wave-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.wave-track {
+  flex: 1; height: 12px; background: #1a0f06; border: 2px solid var(--wood-edge);
+  border-radius: 8px; overflow: hidden; min-width: 0;
+}
+.wave-fill { height: 100%; width: 0; background: linear-gradient(90deg, #4ade80, #22c55e); transition: width 0.3s; }
+.wave-fill.gold { background: linear-gradient(90deg, #fde68a, #f59e0b); }
+.wave-skull { font-size: 18px; flex-shrink: 0; }
+.wave-meta { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--muted); margin-top: 4px; }
+.wave-meta b { color: var(--accent); }
+.mission-prog { font-size: 11px; color: var(--accent); flex-shrink: 0; }
+.mission-btn { font-size: 11px; padding: 6px 12px; }
+.mission .panel-line { margin-bottom: 4px; }
+
+.drops { display: flex; flex-wrap: wrap; gap: 5px; }
+.drop-chip {
+  background: var(--wood-dark); border: 1px solid var(--wood-edge); border-radius: 6px;
+  padding: 3px 6px; font-size: 11px; color: var(--text);
+}
+.drop-note { font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+/* ===== COFRE INTERACTIVO ===== */
+.chest-btn {
+  position: relative; display: block; margin: 6px auto 2px; width: 130px; height: 104px;
+  background: none; border: none; cursor: pointer; padding: 0;
+}
+.chest-btn svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5)); }
+.chest-btn.empty svg { filter: grayscale(1) brightness(0.6); }
+.chest-btn::after {
+  content: ""; position: absolute; inset: -12px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.95) 0%, rgba(251, 191, 36, 0) 70%);
+  opacity: 0;
+}
+.chest-btn.opening { animation: chest-shake 0.6s ease-in-out; }
+.chest-btn.flash::after { animation: chest-flash 0.6s ease-out; }
+@keyframes chest-shake {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(-8deg) translateX(-3px); }
+  30% { transform: rotate(8deg) translateX(3px); }
+  45% { transform: rotate(-7deg); }
+  60% { transform: rotate(6deg); }
+  75% { transform: rotate(-3deg); }
+}
+@keyframes chest-flash {
+  0% { opacity: 0; transform: scale(0.6); }
+  30% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+.chest-badge {
+  position: absolute; top: -4px; right: -4px; z-index: 1;
+  min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px;
+  background: #ef4444; color: #fff; font-size: 13px; font-weight: 800;
+  border: 2px solid #fde68a; display: grid; place-items: center;
+}
+.chest-hint { text-align: center; font-size: 11px; color: var(--muted); }
+.chest-reward {
+  margin-top: 6px; min-height: 48px; padding: 6px 8px; text-align: center;
+  background: #1a0f06; border: 2px solid #fbbf24; border-radius: 8px; font-size: 11px; color: #fff;
+}
+.chest-reward.pop { animation: reward-pop 0.4s ease-out; }
+@keyframes reward-pop {
+  0% { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.cr-title { font-weight: bold; color: #fbbf24; margin-bottom: 2px; }
+.cr-text b { color: #4ade80; }
+
+/* Teléfono: el panel izquierdo va en 2 columnas y la misión ocupa las 2 */
+@media (max-width: 899px) {
+  .side-left .mission { grid-column: span 2; }
+  .side-right .panel:last-child { grid-column: span 2; }
+}

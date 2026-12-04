@@ -42,12 +42,32 @@
     <!-- COLUMNA IZQUIERDA: objetivo y botín -->
     <aside class="side side-left">
       <div class="panel">
-        <h4 class="panel-title">🎯 Objetivo</h4>
-        <p class="panel-line">Derrota a los enemigos para avanzar de oleada.</p>
+        <h4 class="panel-title">🎯 Progreso de oleada</h4>
         <div class="stat-row"><span>Enemigos en pantalla</span><b id="enemy-count">0</b></div>
-        <div class="stat-row"><span>Oleada</span><b id="wave-side">1/10</b></div>
+        <div class="wave-row">
+          <div class="wave-track"><div id="wave-bar-fill" class="wave-fill"></div></div>
+          <span class="wave-skull" title="Jefe en la oleada 10">💀</span>
+        </div>
+        <div class="wave-meta"><span>Oleada <b id="wave-side">1/10</b></span><span>Jefe en oleada 10</span></div>
       </div>
 
+      <div class="panel">
+        <h4 class="panel-title">🎁 Recompensas del mundo</h4>
+        <div id="world-drops" class="drops"></div>
+        <div id="chest-odds" class="drop-note"></div>
+      </div>
+
+      <div class="panel mission">
+        <h4 class="panel-title">📜 Misión rápida</h4>
+        <p id="mission-text" class="panel-line">Derrota 30 enemigos</p>
+        <div class="wave-row">
+          <div class="wave-track"><div id="mission-fill" class="wave-fill gold"></div></div>
+          <b id="mission-prog" class="mission-prog">0/30</b>
+        </div>
+        <div class="wave-meta" style="justify-content:flex-end;">
+          <button id="mission-btn" class="btn mission-btn" disabled onclick="claimMission()">Reclamar</button>
+        </div>
+      </div>
     </aside>
 
     <!-- CENTRO: campo de juego y pestañas -->
@@ -157,9 +177,22 @@
 
       <div class="panel">
         <h4 class="panel-title">🎁 Botín</h4>
-        <div class="stat-row"><span>Cofres</span><b id="loot-count">0</b></div>
-        <button class="btn" style="width:100%; margin-bottom:6px;" onclick="openLootChest()">Abrir cofre</button>
-        <div class="stat-row"><span>Mochila</span><b id="bag-side">0/20</b></div>
+        <button id="chest-btn" class="chest-btn" onclick="openChestAnimated()" title="Abrir cofre">
+          <span id="chest-badge" class="chest-badge">0</span>
+          <svg viewBox="0 0 120 96" aria-hidden="true">
+            <rect x="8" y="34" width="104" height="54" rx="6" fill="#8b5a2b" stroke="#3b2412" stroke-width="4"/>
+            <path d="M8 40 Q8 12 60 12 Q112 12 112 40 Z" fill="#a0703a" stroke="#3b2412" stroke-width="4"/>
+            <rect x="8" y="50" width="104" height="7" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+            <rect x="52" y="44" width="16" height="18" rx="3" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+            <circle cx="60" cy="52" r="2.5" fill="#3b2412"/>
+            <circle cx="16" cy="42" r="2" fill="#fde68a"/><circle cx="104" cy="42" r="2" fill="#fde68a"/>
+            <circle cx="16" cy="80" r="2" fill="#fde68a"/><circle cx="104" cy="80" r="2" fill="#fde68a"/>
+          </svg>
+        </button>
+        <div class="chest-hint">Toca para abrir</div>
+        <div id="chest-reward" class="chest-reward">Abre un cofre para ver tu premio</div>
+        <div class="stat-row" style="margin-top:6px;"><span>Mochila</span><b id="bag-side">0/20</b></div>
+        <span id="loot-count" style="display:none;">0</span>
       </div>
     </aside>
   </div>
