@@ -107,13 +107,17 @@ body {
   position: relative; overflow: hidden;
   border: 10px solid #7a4a22; border-radius: 14px;
   background-color: #14261c;
-  background-image: url("assets/worlds/world-1.jpeg");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
   box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6), 0 0 0 3px var(--wood-dark);
 }
-canvas { width: 100%; height: 100%; display: block; }
+#world-background {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%; object-fit: fill; pointer-events: none;
+}
+#gameCanvas {
+  position: relative; z-index: 1;
+  width: 100%; height: 100%; display: block;
+}
+canvas:not(#gameCanvas) { width: 100%; height: 100%; display: block; }
 
 @media (max-width: 767px) {
   #arena-wrap {

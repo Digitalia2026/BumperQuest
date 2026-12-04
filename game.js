@@ -87,12 +87,16 @@ let particles = [];
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
+const worldBackgroundElement = document.getElementById('world-background');
+let displayedWorldBackground = -1;
 
-function drawWorldBackground() {
-  const worldBackground = worldBackgrounds[Math.floor((state.currentWorld - 1) / 2)];
-  if (!worldBackground || !worldBackground.complete || !worldBackground.naturalWidth || !canvas.width || !canvas.height) return;
-
-  ctx.drawImage(worldBackground, 0, 0, canvas.width, canvas.height);
+function syncWorldBackground() {
+  const index = Math.floor((state.currentWorld - 1) / 2);
+  if (index === displayedWorldBackground) return;
+  const background = worldBackgrounds[index];
+  if (!background || !background.complete || !background.naturalWidth) return;
+  worldBackgroundElement.src = background.src;
+  displayedWorldBackground = index;
 }
 
 function getArenaBounds(radius = 0) {
@@ -385,8 +389,8 @@ function endPvpBattle(playerWon) {
   updateUI();
 }
 function update() {
+  syncWorldBackground();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawWorldBackground();
 
   droppedChests.forEach(c => {
     c.pulse += 0.1;
