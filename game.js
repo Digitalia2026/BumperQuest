@@ -80,10 +80,34 @@ const ctx = canvas.getContext('2d');
 function drawWorldBackground() {
   if (!worldBackground || !worldBackground.complete || !worldBackground.naturalWidth || !canvas.width || !canvas.height) return;
 
-  const scale = Math.max(canvas.width / worldBackground.naturalWidth, canvas.height / worldBackground.naturalHeight);
-  const width = worldBackground.naturalWidth * scale;
-  const height = worldBackground.naturalHeight * scale;
-  ctx.drawImage(worldBackground, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+  ctx.drawImage(worldBackground, 0, 0, canvas.width, canvas.height);
+}
+
+function getArenaBounds(radius = 0) {
+  return {
+    left: canvas.width * 0.11 + radius,
+    right: canvas.width * 0.89 - radius,
+    top: canvas.height * 0.15 + radius,
+    bottom: canvas.height * 0.87 - radius
+  };
+}
+
+function bounceWithinArena(object, radius = object.r || 0) {
+  const bounds = getArenaBounds(radius);
+  if (object.x < bounds.left) {
+    object.x = bounds.left;
+    if (object.vx < 0) object.vx *= -1;
+  } else if (object.x > bounds.right) {
+    object.x = bounds.right;
+    if (object.vx > 0) object.vx *= -1;
+  }
+  if (object.y < bounds.top) {
+    object.y = bounds.top;
+    if (object.vy < 0) object.vy *= -1;
+  } else if (object.y > bounds.bottom) {
+    object.y = bounds.bottom;
+    if (object.vy > 0) object.vy *= -1;
+  }
 }
 
 function resizeCanvas() {
@@ -97,6 +121,7 @@ window.addEventListener('resize', resizeCanvas);
 function spawnResources() {
   const w = canvas.width || 320;
   const h = canvas.height || 400;
+  const bounds = getArenaBounds(17);
   const world = GAME_DATA.worlds[state.currentWorld - 1];
   const layout = world.resLayout || ["wheat", "wood", "iron"];
 
@@ -118,8 +143,8 @@ function spawnResources() {
     entities.push({
       isEnemy: false, emoji: info.emoji, res: resType,
       hp: info.hp, maxHp: info.hp, vx: 0, vy: 0,
-      x: Math.max(35, Math.min(w - 35, (w / (cols + 1)) * (col + 1) + offsetX)),
-      y: Math.max(45, Math.min(h - 45, (h * 0.42) + (row * 85) + offsetY)),
+      x: Math.max(bounds.left, Math.min(bounds.right, (w / (cols + 1)) * (col + 1) + offsetX)),
+      y: Math.max(bounds.top, Math.min(bounds.bottom, (h * 0.42) + (row * 85) + offsetY)),
       r: 17
     });
   });
@@ -141,6 +166,7 @@ function spawnWave(resetResources = false) {
 
   const w = canvas.width || 320;
   const h = canvas.height || 400;
+  const bounds = getArenaBounds(20);
   const world = GAME_DATA.worlds[state.currentWorld - 1];
   const isBossWave = state.wave === 10;
   const classes = ["warrior", "knight", "archer"];
@@ -149,6 +175,7 @@ function spawnWave(resetResources = false) {
   const hordeScale = world.mult * Math.pow(1.25, state.wave - 1);
 
   if (isBossWave) {
+    const bossBounds = getArenaBounds(30);
     const ang = Math.random() * Math.PI * 2;
     const bossHp = Math.round(250 * hordeScale);
     entities.push({
@@ -156,7 +183,9 @@ function spawnWave(resetResources = false) {
       hp: bossHp, maxHp: bossHp,
       atk: Math.round(16 * hordeScale),
       rewardGold: Math.round(50 * world.mult), res: "iron",
-      x: w / 2, y: h * 0.22, vx: Math.cos(ang) * 1.8, vy: Math.sin(ang) * 1.8, r: 30
+      x: Math.max(bossBounds.left, Math.min(bossBounds.right, w / 2)),
+      y: Math.max(bossBounds.top, Math.min(bossBounds.bottom, h * 0.22)),
+      vx: Math.cos(ang) * 1.8, vy: Math.sin(ang) * 1.8, r: 30
     });
   } else {
     for (let i = 0; i < 4; i++) {
@@ -170,7 +199,8 @@ function spawnWave(resetResources = false) {
         hp: hp, maxHp: hp,
         atk: Math.max(4, Math.round(6 * hordeScale)),
         rewardGold: Math.max(5, Math.round(7 * world.mult)), res: resDrops[i % 3],
-        x: 40 + Math.random() * (w - 80), y: 35 + Math.random() * (h * 0.35),
+        x: bounds.left + Math.random() * (bounds.right - bounds.left),
+        y: bounds.top + Math.random() * (Math.max(bounds.top, Math.min(bounds.bottom, h * 0.5)) - bounds.top),
         vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 20
       });
     }
@@ -194,6 +224,7 @@ function startPvpBattle() {
 
   const w = canvas.width || 320;
   const h = canvas.height || 400;
+  const bounds = getArenaBounds(17);
   entities = [];
 
   const rivalIcons = ["⚔️", "🏹", "🔮"];
@@ -206,7 +237,8 @@ function startPvpBattle() {
     entities.push({
       isEnemy: true, isPvpRival: true, name: rival.name, emoji: rivalIcons[i], type: rivalTypes[i],
       hp: hp, maxHp: hp, atk: Math.round(9 * scale), rewardGold: 20, res: "gold",
-      x: 50 + i * 90, y: h * 0.22,
+      x: bounds.left + ((i + 1) / 4) * (bounds.right - bounds.left),
+      y: Math.max(bounds.top, Math.min(bounds.bottom, h * 0.22)),
       vx: Math.cos(ang) * 3.2, vy: Math.sin(ang) * 3.2, r: 17
     });
   }
@@ -217,6 +249,7 @@ function startPvpBattle() {
 function syncEntities() {
   const w = canvas.width || 320;
   const h = canvas.height || 400;
+  const bounds = getArenaBounds(20);
   heroBalls = [];
 
   const hpMult = 1 + (getSkillLvl("hp") * 0.08) + (isPvpMode ? getSkillLvl("pvpPower") * 0.06 : 0);
@@ -232,7 +265,7 @@ function syncEntities() {
 
     heroBalls.push({
       hero: hData, hp: maxHp, maxHp: maxHp, isDead: false, shootTimer: 40,
-      x: w / 2, y: h * 0.82,
+      x: w / 2, y: Math.max(bounds.top, Math.min(bounds.bottom, h * 0.82)),
       vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, r: 15
     });
   });
@@ -356,10 +389,7 @@ function update() {
     if (e.isEnemy) {
       e.x += e.vx * frenzyMultiplier;
       e.y += e.vy * frenzyMultiplier;
-      if (e.x - e.r < 0) { e.x = e.r; e.vx *= -1; }
-      if (e.x + e.r > canvas.width) { e.x = canvas.width - e.r; e.vx *= -1; }
-      if (e.y - e.r < 0) { e.y = e.r; e.vy *= -1; }
-      if (e.y + e.r > canvas.height) { e.y = canvas.height - e.r; e.vy *= -1; }
+      bounceWithinArena(e);
     }
 
     ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
@@ -420,11 +450,6 @@ function update() {
           }
         }
       }
-      if (b.x - b.r < 0) { b.x = b.r; b.vx *= -1; }
-      if (b.x + b.r > canvas.width) { b.x = canvas.width - b.r; b.vx *= -1; }
-      if (b.y - b.r < 0) { b.y = b.r; b.vy *= -1; }
-      if (b.y + b.r > canvas.height) { b.y = canvas.height - b.r; b.vy *= -1; }
-
       for (let i = entities.length - 1; i >= 0; i--) {
         const e = entities[i];
         const dist = Math.hypot(b.x - e.x, b.y - e.y);
@@ -481,6 +506,7 @@ function update() {
         }
       }
     }
+    bounceWithinArena(b, Math.max(b.r, 20));
 
     ctx.save();
     if (b.isDead) ctx.globalAlpha = 0.35;
@@ -500,9 +526,13 @@ function update() {
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
     if (!p.target || p.target.hp <= 0) { projectiles.splice(i, 1); continue; }
-    const ang = Math.atan2(p.target.y - p.y, p.target.x - p.x);
-    p.x += Math.cos(ang) * p.spd;
-    p.y += Math.sin(ang) * p.spd;
+    let ang = Math.atan2(p.target.y - p.y, p.target.x - p.x);
+    p.vx = Math.cos(ang) * p.spd;
+    p.vy = Math.sin(ang) * p.spd;
+    p.x += p.vx;
+    p.y += p.vy;
+    bounceWithinArena(p, 6);
+    ang = Math.atan2(p.vy, p.vx);
 
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(ang);
     if (p.kind === 'archer') { ctx.fillStyle = "#fde047"; ctx.fillRect(-8, -1.5, 16, 3); }
