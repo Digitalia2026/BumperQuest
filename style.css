@@ -177,6 +177,15 @@ canvas { width: 100%; height: 100%; display: block; }
   }
 }
 
+@media (min-width: 1024px) {
+  body { padding-top: 10px; }
+  .hud-top { padding-top: 4px; padding-bottom: 4px; }
+  .game-layout { gap: 6px; padding: 4px; }
+  .main-area, .tab-content { gap: 4px; }
+  #arena-wrap { max-height: calc(100vh - 135px); }
+  .nav-bar { padding-top: 4px; padding-bottom: 4px; }
+}
+
 /* ===== TELÉFONO: columnas laterales debajo del juego ===== */
 @media (max-width: 899px) {
   .game-layout { display: flex; flex-direction: column; overflow-y: auto; }
