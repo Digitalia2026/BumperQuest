@@ -164,15 +164,12 @@ canvas { width: 100%; height: 100%; display: block; }
   #shop-list {
     display: grid !important; grid-template-columns: repeat(2, 1fr) !important;
   }
-  #skills-list {
-    display: grid !important; grid-template-columns: repeat(2, 1fr) !important;
-    align-content: start;
-  }
 }
 
 /* ===== TELÉFONO: columnas laterales debajo del juego ===== */
 @media (max-width: 899px) {
-  .game-layout { grid-template-columns: 1fr; overflow-y: auto; }
+  .game-layout { display: flex; flex-direction: column; overflow-y: auto; }
+  .game-layout > * { flex: none; }
   .side-left { order: 2; display: grid; grid-template-columns: 1fr 1fr; }
   .side-right { order: 3; display: grid; grid-template-columns: 1fr 1fr; }
   .main-area { order: 1; overflow: visible; }
@@ -478,4 +475,62 @@ body.logged-out .nav-bar { display: none !important; }
 @media (max-width: 899px) {
   .side-left .mission { grid-column: span 2; }
   .side-right .panel:last-child { grid-column: span 2; }
+}
+
+/* ===== ÁRBOL DE HABILIDADES (Maestrías) ===== */
+.skills-tree { display: flex; flex-direction: column; gap: 0; max-width: 640px; width: 100%; margin: 0 auto; }
+.sk-node {
+  display: flex; gap: 10px; align-items: center; min-width: 0;
+  background: linear-gradient(180deg, #3b2412, #2a1808);
+  border: 2px solid #475569; border-radius: 12px; padding: 8px;
+}
+.sk-node.open { border-color: #4ade80; }
+.sk-node.max { border-color: #fbbf24; box-shadow: 0 0 10px rgba(251, 191, 36, 0.25); }
+.sk-node.locked { opacity: 0.85; }
+.sk-icon {
+  width: 54px; height: 54px; flex-shrink: 0; display: grid; place-items: center;
+  background: #1a0f06; border: 2px solid #475569; border-radius: 10px; color: #64748b;
+}
+.sk-node.open .sk-icon { color: #4ade80; border-color: #4ade80; }
+.sk-node.max .sk-icon { color: #fbbf24; border-color: #fbbf24; }
+.sk-icon svg { width: 62%; height: 62%; fill: currentColor; }
+.sk-icon svg [fill="none"] { fill: none; }
+.sk-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sk-title { font-size: 13px; font-weight: bold; color: #fff; overflow-wrap: anywhere; }
+.sk-lvl { color: #38bdf8; font-size: 11px; margin-left: 3px; }
+.sk-desc { font-size: 10px; color: var(--muted); }
+.sk-seg { display: flex; gap: 3px; margin: 2px 0; }
+.sk-seg i { width: 22px; height: 6px; border-radius: 3px; background: #1a0f06; border: 1px solid #475569; }
+.sk-seg i.on { background: #fbbf24; border-color: #fde68a; }
+.sk-cost-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.sk-cost { font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 6px; background: #1a0f06; white-space: nowrap; }
+.sk-cost.ok { color: #4ade80; border: 1px solid #22c55e; }
+.sk-cost.no { color: #f87171; border: 1px solid #ef4444; }
+.sk-lock { font-size: 10px; color: #f87171; overflow-wrap: anywhere; }
+.sk-done { font-size: 10px; color: #4ade80; font-weight: bold; }
+.sk-up { padding: 6px 9px; font-size: 10px; flex-shrink: 0; align-self: center; }
+.sk-link { width: 4px; height: 22px; margin: 0 auto; position: relative; border-radius: 2px; background: #475569; }
+.sk-link.on { background: #fbbf24; }
+.sk-link::after {
+  content: ""; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
+  border: 6px solid transparent; border-bottom: 0; border-top: 8px solid #475569;
+}
+.sk-link.on::after { border-top-color: #fbbf24; }
+
+.sk-bonus {
+  margin-top: 10px; background: linear-gradient(180deg, var(--wood-mid), var(--panel));
+  border: 2px solid var(--wood-edge); border-radius: 12px; padding: 8px; max-width: 640px; width: 100%; margin-left: auto; margin-right: auto;
+}
+.sk-bonus-title { font-size: 13px; color: var(--accent); margin-bottom: 6px; }
+.sk-bonus-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.sk-bonus-chip {
+  background: var(--wood-dark); border: 1px solid var(--wood-edge); border-radius: 6px;
+  padding: 4px 7px; font-size: 11px; color: #4ade80;
+}
+
+/* Telegram / pantallas estrechas: una columna, los costes se parten en líneas sin cortarse */
+@media (max-width: 480px) {
+  .sk-node { flex-wrap: wrap; }
+  .sk-up { align-self: flex-end; }
+  .sk-icon { width: 46px; height: 46px; }
 }

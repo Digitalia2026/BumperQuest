@@ -547,6 +547,7 @@ function switchTab(tabId, el) {
   if (tabId === 'farm') resizeCanvas();
   if (tabId === 'shop') { renderShop(); renderMarket(); }
   if (tabId === 'heroes') renderHeroes();
+  if (tabId === 'skills') renderSkills();
 }
 
 resizeCanvas(); spawnWave(true); syncEntities(); updateUI();

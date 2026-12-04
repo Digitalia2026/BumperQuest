@@ -96,13 +96,14 @@
       <div id="tab-skills" class="tab-content">
         <h3 style="font-size:13px;">✨ Maestrías del Reino (30 Habilidades)</h3>
         <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px;">
-          <button class="badge skill-branch-btn active" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('econ', this)">🪓 Econ</button>
-          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('surv', this)">❤️ Vida</button>
-          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('atk', this)">⚔️ Ataque</button>
-          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('boss', this)">👹 Jefes</button>
-          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('end', this)">👑 Pro</button>
+          <button class="badge skill-branch-btn active" style="border:none; cursor:pointer; padding:6px 2px;" data-branch="econ" onclick="selectSkillBranch('econ', this)">🪓 Econ</button>
+          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" data-branch="surv" onclick="selectSkillBranch('surv', this)">❤️ Vida</button>
+          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" data-branch="atk" onclick="selectSkillBranch('atk', this)">⚔️ Ataque</button>
+          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" data-branch="boss" onclick="selectSkillBranch('boss', this)">👹 Jefes</button>
+          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" data-branch="end" onclick="selectSkillBranch('end', this)">👑 Pro</button>
         </div>
-        <div id="skills-list" style="display:flex; flex-direction:column; gap:6px; overflow-y:auto; flex:1;"></div>
+        <div id="skills-list" class="skills-tree"></div>
+        <div id="skills-bonus" class="sk-bonus"></div>
       </div>
 
       <!-- PESTAÑA 4: COFRES, MOCHILA Y FORJA -->
