@@ -121,22 +121,24 @@
 
       <!-- PESTAÑA 5: ARENA PvP -->
       <div id="tab-market" class="tab-content">
-        <div class="card" style="border-color:#f59e0b;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <div class="card arena-head" style="border-color:#f59e0b;">
+          <div class="arena-head-info">
             <h4>⚔️ Arena PvP (3 vs 3)</h4>
-            <span class="badge" style="background:#0f172a; color:#fbbf24;">🎟️ Tickets: <b id="arena-tickets">5</b></span>
+            <div class="arena-chips">
+              <span class="arena-chip arena-chip-league" id="arena-league">🥉 Liga Bronce</span>
+              <span class="arena-chip">Poder del Escuadrón: <b id="team-power" style="color:#4ade80;">0</b> ⚡</span>
+              <span class="arena-chip">🎟️ <b id="arena-tickets" style="color:#fbbf24;">5</b></span>
+            </div>
           </div>
-          <p style="font-size:11px; color:var(--muted); margin-bottom:8px;">
-            Poder de tu equipo actual: <b id="team-power" style="color:#4ade80;">0</b> ⚡
-          </p>
-          <div style="display:grid; grid-template-columns:2fr 1fr; gap:6px;">
+          <div class="arena-actions">
             <button class="btn" onclick="startPvpBattle()">⚔️ Buscar Rival</button>
-            <button class="btn btn-blue" style="font-size:11px;" onclick="state.arenaTickets++; updateUI();">+1 🎟️ (Anuncio)</button>
+            <button class="btn btn-blue" onclick="state.arenaTickets++; updateUI();">🎬 +1 Ticket (Anuncio)</button>
           </div>
         </div>
 
         <div class="card" style="flex:1; overflow-y:auto;">
           <h4 style="margin-bottom:8px;">🏆 Tabla de Ranking Mundial</h4>
+          <div id="ranking-podium" class="arena-podium"></div>
           <div id="ranking-list"></div>
         </div>
       </div>

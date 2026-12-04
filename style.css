@@ -619,3 +619,44 @@ body.logged-out .nav-bar { display: none !important; }
 @media (max-width: 360px) {
   .yq-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ====== ARENA PvP: cabecera compacta, podio y ranking ====== */
+.arena-head { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.arena-head-info { flex: 1 1 260px; min-width: 0; }
+.arena-head-info h4 { margin-bottom: 6px; }
+.arena-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.arena-chip { background: #0f172a; border: 1px solid #475569; border-radius: 8px; padding: 4px 8px; font-size: 11px; white-space: nowrap; }
+.arena-chip-league { border-color: #f59e0b; color: #fbbf24; font-weight: bold; }
+.arena-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.arena-actions .btn { width: auto; padding: 9px 16px; font-size: 13px; white-space: nowrap; }
+
+.arena-podium { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 10px; }
+.arena-pod { flex: 1; min-width: 0; background: #0f172a; border: 2px solid; border-radius: 10px; padding: 8px 6px; text-align: center; }
+.arena-pod.pod-1 { flex: 1.15; order: 2; padding-top: 12px; padding-bottom: 12px; }
+.arena-pod.pod-2 { order: 1; }
+.arena-pod.pod-3 { order: 3; }
+.arena-pod.pod-gold { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.35); }
+.arena-pod.pod-silver { border-color: #cbd5e1; }
+.arena-pod.pod-bronze { border-color: #cd7f32; }
+.arena-pod.is-me { background: #334155; }
+.pod-medal { font-size: 20px; line-height: 1.1; }
+.pod-rank { font-size: 10px; color: var(--muted); font-weight: bold; }
+.pod-name { font-size: 12px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pod-tro { font-size: 11px; color: #fbbf24; font-weight: bold; margin-top: 2px; }
+
+.arena-row { display: grid; grid-template-columns: 40px 1fr auto auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 4px; background: #0f172a; }
+.arena-row.is-me { background: #334155; border: 1px solid #f59e0b; }
+.arena-rank { font-weight: bold; }
+.arena-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arena-lg { font-size: 14px; }
+.arena-tro { color: #fbbf24; font-weight: bold; white-space: nowrap; }
+
+/* Telegram / pantallas estrechas: botones y podio en columna */
+@media (max-width: 600px) {
+  .arena-head { flex-direction: column; align-items: stretch; }
+  .arena-head-info { flex: none; }
+  .arena-actions { flex-direction: column; }
+  .arena-actions .btn { width: 100%; }
+  .arena-podium { flex-direction: column; align-items: stretch; }
+  .arena-pod, .arena-pod.pod-1, .arena-pod.pod-2, .arena-pod.pod-3 { order: 0; flex: none; }
+}

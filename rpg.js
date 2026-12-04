@@ -868,15 +868,39 @@ function renderYqGrid() {
 }
 
 function renderRanking() {
+  const podium = document.getElementById('ranking-podium');
   const list = document.getElementById('ranking-list');
+  const leagueEl = document.getElementById('arena-league');
+  if (leagueEl) leagueEl.innerText = getLeagueName(state.trophies);
   if (!list) return;
-  const all = [...RANKING_BOTS, { name: "⭐ TÚ (Jugador)", trophies: state.trophies, isMe: true }];
+  const all = [...RANKING_BOTS, { name: "★ TÚ", trophies: state.trophies, isMe: true }];
   all.sort((a, b) => b.trophies - a.trophies);
+
+  // Podio: los 3 primeros, en orden 1, 2, 3 (el CSS los acomoda como 2-1-3)
+  const podMedals = ["🥇", "🥈", "🥉"];
+  const podClass = ["pod-gold", "pod-silver", "pod-bronze"];
+  if (podium) {
+    podium.innerHTML = '';
+    all.slice(0, 3).forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = `arena-pod pod-${i + 1} ${podClass[i]}${p.isMe ? ' is-me' : ''}`;
+      card.innerHTML = `<div class="pod-medal">${podMedals[i]}</div>
+        <div class="pod-rank">#${i + 1}</div>
+        <div class="pod-name">${p.name}</div>
+        <div class="pod-tro">${p.trophies} 🏆</div>`;
+      podium.appendChild(card);
+    });
+  }
+
+  // Resto de la clasificación (#4 en adelante)
   list.innerHTML = '';
-  all.forEach((p, i) => {
+  all.slice(3).forEach((p, i) => {
     const row = document.createElement('div');
-    row.style = `display:flex; justify-content:space-between; padding:6px 8px; border-radius:6px; font-size:12px; margin-bottom:4px; background:${p.isMe ? '#334155' : '#0f172a'}; border:${p.isMe ? '1px solid #f59e0b' : 'none'};`;
-    row.innerHTML = `<span><b>#${i+1}</b> ${p.name}</span><span style="color:#fbbf24; font-weight:bold;">${p.trophies} 🏆</span>`;
+    row.className = 'arena-row' + (p.isMe ? ' is-me' : '');
+    row.innerHTML = `<span class="arena-rank">#${i + 4}</span>
+      <span class="arena-name">${p.name}</span>
+      <span class="arena-lg" title="${getLeagueName(p.trophies)}">${getLeagueName(p.trophies).split(' ')[0]}</span>
+      <span class="arena-tro">${p.trophies} 🏆</span>`;
     list.appendChild(row);
   });
 }
