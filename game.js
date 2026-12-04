@@ -548,6 +548,7 @@ function switchTab(tabId, el) {
   if (tabId === 'shop') { renderShop(); renderMarket(); }
   if (tabId === 'heroes') renderHeroes();
   if (tabId === 'skills') renderSkills();
+  if (tabId === 'craft') renderForgeHub();
 }
 
 resizeCanvas(); spawnWave(true); syncEntities(); updateUI();

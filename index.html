@@ -106,32 +106,17 @@
         <div id="skills-bonus" class="sk-bonus"></div>
       </div>
 
-      <!-- PESTAÑA 4: COFRES, MOCHILA Y FORJA -->
+      <!-- PESTAÑA 4: FORJA (Yunque + Equipo y Mochila) -->
       <div id="tab-craft" class="tab-content">
-        <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:#a855f7;">
-          <div>
-            <h4 style="font-size:13px;">📦 Cofres de Botín: <span id="chest-count" style="color:#fbbf24;">2</span></h4>
-            <span style="font-size:10px; color:var(--muted);">6% probabilidad de equipo exclusivo (9% con VIP)</span>
-          </div>
-          <button class="btn btn-purple" style="padding:8px 12px; font-size:12px;" onclick="openLootChest()">Abrir</button>
+        <div class="yq-layout">
+          <section id="yunque" class="yunque"></section>
+          <section class="yq-inv">
+            <div id="yq-tabs" class="yq-tabs"></div>
+            <div id="yq-grid" class="yq-grid"></div>
+          </section>
         </div>
-
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h4>🎒 Mochila de Equipo Exclusivo</h4>
-            <span id="bag-count" class="badge" style="background:#0f172a; color:#38bdf8;">0/20</span>
-          </div>
-          <div id="bag-list" style="margin-top:4px; max-height:115px; overflow-y:auto;"></div>
-        </div>
-
-        <div class="card">
-          <h4>🔨 Forja (Subir Nivel con 🪵 + ⛏️ + 💎)</h4>
-          <div id="upgrade-list" style="margin-top:4px; max-height:110px; overflow-y:auto;"></div>
-        </div>
-
-        <div id="craft-log" class="card" style="font-size:11px; color:#4ade80; text-align:center;">
-          ¡Explora tus 30 habilidades en ✨ Skills o abre tus cofres!
-        </div>
+        <div id="yunque-msg" class="yq-msg"></div>
+        <div id="craft-log" style="display:none;"></div>
       </div>
 
       <!-- PESTAÑA 5: ARENA PvP -->

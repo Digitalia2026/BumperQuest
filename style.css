@@ -534,3 +534,88 @@ body.logged-out .nav-bar { display: none !important; }
   .sk-up { align-self: flex-end; }
   .sk-icon { width: 46px; height: 46px; }
 }
+
+/* ===== FORJA: Yunque + Equipo y Mochila ===== */
+.yq-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 10px; align-items: start; }
+.yunque {
+  background: radial-gradient(circle at 50% 0%, #4a2412 0%, #1f1009 70%);
+  border: 2px solid #c2410c; border-radius: 14px; padding: 12px;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.6), 0 0 0 1px #7c2d12;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.yq-anvil-head { display: flex; align-items: center; gap: 8px; color: #fdba74; font-weight: bold; font-size: 14px; }
+.yq-anvil-icon svg { width: 26px; height: 26px; fill: #f97316; display: block; }
+.yq-item { display: flex; gap: 10px; align-items: center; }
+.yq-frame {
+  width: 84px; height: 84px; flex-shrink: 0; display: grid; place-items: center;
+  background: #1a0f06; border: 3px solid #64748b; border-radius: 12px; color: #cbd5e1;
+}
+.yq-frame svg { width: 58%; height: 58%; fill: currentColor; }
+.yq-frame svg [fill="none"] { fill: none; }
+.yq-info { min-width: 0; }
+.yq-name { font-size: 14px; font-weight: bold; color: #fff; overflow-wrap: anywhere; }
+.yq-sub { font-size: 11px; color: #fdba74; }
+.yq-eq { color: #4ade80; font-weight: bold; }
+.yq-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.yq-col { background: #1a0f06; border: 1px solid #7c2d12; border-radius: 8px; padding: 6px; text-align: center; }
+.yq-col small { display: block; font-size: 10px; color: #fdba74; }
+.yq-col b { font-size: 13px; color: #fff; }
+.yq-mats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.yq-mat { border-radius: 8px; padding: 6px 4px; text-align: center; border: 2px solid; background: #1a0f06; font-size: 12px; min-width: 0; }
+.yq-mat.ok { border-color: #22c55e; color: #4ade80; }
+.yq-mat.no { border-color: #ef4444; color: #f87171; }
+.yq-mat b { font-size: 12px; overflow-wrap: anywhere; }
+.yq-mat small { display: block; font-size: 9px; color: var(--muted); }
+.yq-forge {
+  background: linear-gradient(180deg, #f97316, #c2410c); color: #fff; font-weight: 800;
+  font-size: 15px; border: none; border-radius: 12px; padding: 12px; cursor: pointer;
+  box-shadow: 0 4px 0 #7c2d12;
+}
+.yq-forge.hit { animation: yq-hit 0.32s ease-out; }
+@keyframes yq-hit {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.94); filter: brightness(1.7); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+.yq-msg { font-size: 12px; color: #4ade80; text-align: center; min-height: 18px; }
+
+.yq-inv { min-width: 0; }
+.yq-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.yq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.yq-card {
+  background: linear-gradient(180deg, #3b2412, #2a1808); border: 2px solid #64748b; border-radius: 12px;
+  padding: 6px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; min-width: 0;
+}
+.yq-card.sel { outline: 2px solid #fb923c; box-shadow: 0 0 10px rgba(251, 146, 60, 0.5); }
+.yq-card[data-tier="Común"], .yq-frame[data-tier="Común"] { border-color: #94a3b8; }
+.yq-card[data-tier="Raro"], .yq-frame[data-tier="Raro"] { border-color: #22c55e; }
+.yq-card[data-tier="Épico"], .yq-frame[data-tier="Épico"] { border-color: #a855f7; }
+.yq-card[data-tier="Legendario"], .yq-frame[data-tier="Legendario"] { border-color: #fbbf24; }
+.yq-card[data-tier="Mítico"], .yq-frame[data-tier="Mítico"] { border-color: #f43f5e; }
+.yq-frame[data-tier="Raro"] { color: #4ade80; box-shadow: 0 0 12px rgba(34, 197, 94, 0.35); }
+.yq-frame[data-tier="Épico"] { color: #c084fc; box-shadow: 0 0 12px rgba(168, 85, 247, 0.4); }
+.yq-frame[data-tier="Legendario"] { color: #fde68a; box-shadow: 0 0 14px rgba(251, 191, 36, 0.5); }
+.yq-frame[data-tier="Mítico"] { color: #fda4af; box-shadow: 0 0 14px rgba(244, 63, 94, 0.5); }
+.yq-card-icon { height: 44px; display: grid; place-items: center; background: #1a0f06; border-radius: 8px; color: #cbd5e1; }
+.yq-card-icon svg { width: 56%; height: 56%; fill: currentColor; }
+.yq-card-icon svg [fill="none"] { fill: none; }
+.yq-card-name { font-size: 10px; font-weight: bold; color: #fff; overflow-wrap: anywhere; line-height: 1.2; }
+.yq-card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--muted); gap: 4px; }
+.yq-tag { font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 4px; }
+.yq-tag.eq { background: #22c55e; color: #052e16; }
+.yq-tag.bag { background: #475569; color: #fff; }
+.yq-card-btns { display: flex; gap: 3px; flex-wrap: wrap; }
+.yq-card-btns button { font-size: 9px; padding: 3px 5px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+.yq-btn-eq { background: #22c55e; color: #000; }
+.yq-btn-fuse { background: #a855f7; color: #fff; }
+.yq-btn-sell { background: #ef4444; color: #fff; }
+.yq-empty { grid-column: 1 / -1; font-size: 12px; color: var(--muted); text-align: center; padding: 12px; }
+
+/* Telegram / pantallas estrechas: Yunque arriba, cuadrícula debajo en 3 columnas */
+@media (max-width: 899px) {
+  .yq-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  .yq-grid { grid-template-columns: repeat(2, 1fr); }
+}

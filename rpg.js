@@ -659,29 +659,8 @@ function openLootChest() {
   }
   updateUI();
 }
-function renderBag() {
-  const bagBox = document.getElementById('bag-list');
-  const bagCount = document.getElementById('bag-count');
-  if (!bagBox) return;
-  if (bagCount) bagCount.innerText = state.bag.length + "/" + getMaxBagSize();
-  bagBox.innerHTML = state.bag.length === 0 ? '<p style="font-size:11px; color:var(--muted);">Tu mochila está vacía. Abre Cofres de Botín para buscar equipo.</p>' : '';
-
-  state.bag.forEach((item, idx) => {
-    const sameCount = state.bag.filter(x => x.name === item.name && x.tier === item.tier).length;
-    const canFuse = sameCount >= 3 && item.tier !== "Mítico";
-    const classLabel = CLASS_LABELS[item.heroType] || "";
-    const row = document.createElement('div');
-    row.style = "display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #334155; font-size:11px;";
-    row.innerHTML = `
-      <span><b>${item.name} [${classLabel}]</b> <span class="tier-${item.tier}">(${item.tier} Lvl ${item.lvl})</span></span>
-      <div style="display:flex; gap:4px;">
-        <button class="badge" style="background:#22c55e; color:#000; border:none;" onclick="equipFromBag(${idx})">Equipar</button>
-        ${canFuse ? `<button class="badge" style="background:#a855f7; color:#fff; border:none;" onclick="fuseItems('${item.name}','${item.tier}','${item.slot}','${item.heroType}')">Fusionar (3)</button>` : ''}
-        <button class="badge" style="background:#ef4444; color:#fff; border:none;" onclick="sellFromBag(${idx})">Vender</button>
-      </div>`;
-    bagBox.appendChild(row);
-  });
-}
+// La Forja (Yunque + cuadrícula de equipo y mochila) se dibuja en renderForgeHub.
+function renderBag() { renderForgeHub(); }
 
 function equipFromBag(idx) {
   const item = state.bag[idx];
@@ -731,44 +710,7 @@ function getForgeCost(item) {
   };
 }
 
-function renderUpgradeList() {
-  const box = document.getElementById('upgrade-list');
-  if (!box) return;
-  box.innerHTML = '';
-
-  let hasAnyGear = false;
-
-  state.heroes.forEach(h => {
-    if (!h.unlocked) return;
-    ['weapon', 'helmet', 'shield', 'boots'].forEach(slot => {
-      const item = h.gear[slot];
-      if (!item) return;
-      hasAnyGear = true;
-      const cost = getForgeCost(item);
-      const row = document.createElement('div');
-      row.style = "display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #334155; font-size:11px;";
-      row.innerHTML = `
-        <span><b style="color:${h.color}">[Eq]</b> ${item.name} [${CLASS_LABELS[item.heroType]}] <span class="tier-${item.tier}">(${item.tier} Lvl ${item.lvl})</span></span>
-        <button class="btn" style="padding:4px 7px; font-size:10px;" onclick="forgeEquipped(${h.id}, '${slot}')">🔨 +1 Lvl (${cost.wood}🪵 ${cost.iron}⛏️ ${cost.gems}💎)</button>`;
-      box.appendChild(row);
-    });
-  });
-
-  state.bag.forEach((item, idx) => {
-    hasAnyGear = true;
-    const cost = getForgeCost(item);
-    const row = document.createElement('div');
-    row.style = "display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #334155; font-size:11px;";
-    row.innerHTML = `
-      <span><b style="color:#94a3b8;">[Mochila]</b> ${item.name} [${CLASS_LABELS[item.heroType]}] <span class="tier-${item.tier}">(${item.tier} Lvl ${item.lvl})</span></span>
-      <button class="btn btn-blue" style="padding:4px 7px; font-size:10px;" onclick="forgeBagItem(${idx})">🔨 +1 Lvl (${cost.wood}🪵 ${cost.iron}⛏️ ${cost.gems}💎)</button>`;
-    box.appendChild(row);
-  });
-
-  if (!hasAnyGear) {
-    box.innerHTML = '<p style="font-size:11px; color:var(--muted);">No tienes armas ni armaduras aún. Abre un Cofre de Botín primero.</p>';
-  }
-}
+function renderUpgradeList() { renderForgeHub(); }
 
 function forgeEquipped(heroId, slot) {
   const item = state.heroes[heroId].gear[slot];
@@ -778,10 +720,10 @@ function forgeEquipped(heroId, slot) {
     state.wood -= cost.wood; state.iron -= cost.iron; state.gems -= cost.gems;
     item.lvl++;
     if (typeof syncEntities === "function") syncEntities();
-    document.getElementById('craft-log').innerHTML = `🔨 ¡Forjaste <b>${item.name} [${CLASS_LABELS[item.heroType]}]</b> a <b>Lvl ${item.lvl}</b>!`;
+    document.getElementById('yunque-msg').innerHTML = `🔨 ¡Forjaste <b>${item.name} [${CLASS_LABELS[item.heroType]}]</b> a <b>Lvl ${item.lvl}</b>!`;
     updateUI();
   } else {
-    document.getElementById('craft-log').innerText = `❌ Faltan materiales: ${cost.wood} 🪵 Madera, ${cost.iron} ⛏️ Piedra y ${cost.gems} 💎 Gemas.`;
+    document.getElementById('yunque-msg').innerText = `❌ Faltan materiales: ${cost.wood} 🪵 Madera, ${cost.iron} ⛏️ Piedra y ${cost.gems} 💎 Gemas.`;
   }
 }
 
@@ -792,11 +734,137 @@ function forgeBagItem(idx) {
   if (state.wood >= cost.wood && state.iron >= cost.iron && state.gems >= cost.gems) {
     state.wood -= cost.wood; state.iron -= cost.iron; state.gems -= cost.gems;
     item.lvl++;
-    document.getElementById('craft-log').innerHTML = `🔨 ¡Forjaste <b>${item.name} [${CLASS_LABELS[item.heroType]}]</b> a <b>Lvl ${item.lvl}</b>!`;
+    document.getElementById('yunque-msg').innerHTML = `🔨 ¡Forjaste <b>${item.name} [${CLASS_LABELS[item.heroType]}]</b> a <b>Lvl ${item.lvl}</b>!`;
     updateUI();
   } else {
-    document.getElementById('craft-log').innerText = `❌ Faltan materiales: ${cost.wood} 🪵 Madera, ${cost.iron} ⛏️ Piedra y ${cost.gems} 💎 Gemas.`;
+    document.getElementById('yunque-msg').innerText = `❌ Faltan materiales: ${cost.wood} 🪵 Madera, ${cost.iron} ⛏️ Piedra y ${cost.gems} 💎 Gemas.`;
   }
+}
+
+// ===== FORJA: Yunque + cuadrícula de Equipo y Mochila (solo presentación) =====
+const YQ_ANVIL = '<svg viewBox="0 0 24 24"><path d="M3 7h18v4h-4v3l3 3H4l3-3v-3H3z"/></svg>';
+let forgeSel = null;
+let forgeFilter = "all";
+let forgeList = [];
+
+function forgeSame(a, b) {
+  if (!a || !b || a.kind !== b.kind) return false;
+  return a.kind === "eq" ? (a.heroId === b.heroId && a.slot === b.slot) : a.idx === b.idx;
+}
+
+function forgeAll() {
+  const list = [];
+  state.heroes.forEach(h => {
+    if (!h.unlocked) return;
+    ["weapon", "helmet", "shield", "boots"].forEach(slot => {
+      const it = h.gear[slot];
+      if (it) list.push({ kind: "eq", heroId: h.id, slot: slot, item: it });
+    });
+  });
+  state.bag.forEach((it, idx) => list.push({ kind: "bag", idx: idx, item: it }));
+  return list;
+}
+
+function renderForgeHub() {
+  forgeList = forgeAll();
+  const cur = forgeList.find(x => forgeSame(x, forgeSel));
+  forgeSel = cur || forgeList[0] || null;
+  renderYunque(forgeSel);
+  renderYqGrid();
+}
+
+function pickForge(i) {
+  forgeSel = forgeList[i] || null;
+  renderForgeHub();
+}
+
+function setForgeFilter(f) {
+  forgeFilter = f;
+  renderYqGrid();
+}
+
+function yunqueForge() {
+  const sel = forgeSel;
+  if (!sel) return;
+  const btn = document.getElementById("yq-forge");
+  if (btn) btn.classList.add("hit");
+  setTimeout(() => {
+    if (sel.kind === "eq") forgeEquipped(sel.heroId, sel.slot);
+    else forgeBagItem(sel.idx);
+    renderForgeHub();
+  }, 320);
+}
+
+function renderYunque(sel) {
+  const box = document.getElementById("yunque");
+  if (!box) return;
+  const head = '<div class="yq-anvil-head"><span class="yq-anvil-icon">' + YQ_ANVIL + '</span><span>Yunque de Forja</span></div>';
+  if (!sel) {
+    box.innerHTML = head + '<div class="yq-empty">No tienes equipo para forjar. Abre cofres o equipa algo primero.</div>';
+    return;
+  }
+  const it = sel.item;
+  const cost = getForgeCost(it);
+  const nextLvl = it.lvl + 1;
+  const pow = getGearPower(it);
+  const powNext = getGearPower(Object.assign({}, it, { lvl: nextLvl }));
+  const mat = (ok, icon, label, v) => '<div class="yq-mat ' + (ok ? "ok" : "no") + '">'
+    + '<span>' + icon + '</span><b>' + v.toLocaleString() + '</b><small>' + label + '</small></div>';
+  box.innerHTML = head
+    + '<div class="yq-item">'
+    +   '<div class="yq-frame" data-tier="' + it.tier + '">' + hrIcon(it.slot, it.heroType) + '</div>'
+    +   '<div class="yq-info">'
+    +     '<div class="yq-name">' + it.name + '</div>'
+    +     '<div class="yq-sub">' + (CLASS_LABELS[it.heroType] || "") + ' · ' + it.tier + ' · '
+    +       (sel.kind === "eq" ? '<span class="yq-eq">Equipado</span>' : 'En mochila') + '</div>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="yq-compare">'
+    +   '<div class="yq-col"><small>Nivel</small><b>Lvl ' + it.lvl + ' ➔ Lvl ' + nextLvl + '</b></div>'
+    +   '<div class="yq-col"><small>Poder</small><b>+' + pow + ' ➔ +' + powNext + '</b></div>'
+    + '</div>'
+    + '<div class="yq-mats">'
+    +   mat(state.wood >= cost.wood, "🪵", "Madera", cost.wood)
+    +   mat(state.iron >= cost.iron, "⛏️", "Piedra", cost.iron)
+    +   mat(state.gems >= cost.gems, "💎", "Gemas", cost.gems)
+    + '</div>'
+    + '<button id="yq-forge" class="yq-forge" onclick="yunqueForge()">🔥 Forjar +1 Lvl</button>';
+}
+
+function renderYqGrid() {
+  const tabsBox = document.getElementById("yq-tabs");
+  const grid = document.getElementById("yq-grid");
+  if (!tabsBox || !grid) return;
+  const eqCount = forgeList.filter(x => x.kind === "eq").length;
+  const tabs = [["all", "Todos (" + forgeList.length + ")"], ["eq", "Equipados (" + eqCount + ")"], ["bag", "Mochila (" + state.bag.length + "/" + getMaxBagSize() + ")"]];
+  tabsBox.innerHTML = tabs.map(t => '<button class="mk-chip' + (forgeFilter === t[0] ? " active" : "") + '" onclick="setForgeFilter(\'' + t[0] + '\')">' + t[1] + '</button>').join("");
+
+  const shown = forgeList.map((x, i) => ({ x: x, i: i })).filter(o => forgeFilter === "all" || o.x.kind === forgeFilter);
+  if (shown.length === 0) {
+    grid.innerHTML = '<div class="yq-empty">Sin ítems en esta vista.</div>';
+    return;
+  }
+  grid.innerHTML = shown.map(o => {
+    const x = o.x, it = x.item;
+    const selected = forgeSame(x, forgeSel) ? " sel" : "";
+    const tag = x.kind === "eq" ? '<span class="yq-tag eq">EQ</span>' : '<span class="yq-tag bag">Mochila</span>';
+    let btns = "";
+    if (x.kind === "bag") {
+      const sameCount = state.bag.filter(b => b.name === it.name && b.tier === it.tier).length;
+      const canFuse = sameCount >= 3 && it.tier !== "Mítico";
+      btns = '<div class="yq-card-btns">'
+        + '<button class="yq-btn-eq" onclick="event.stopPropagation(); equipFromBag(' + x.idx + ')">Equipar</button>'
+        + (canFuse ? '<button class="yq-btn-fuse" onclick="event.stopPropagation(); fuseItems(\'' + it.name + '\',\'' + it.tier + '\',\'' + it.slot + '\',\'' + it.heroType + '\')">Fusionar (3)</button>' : '')
+        + '<button class="yq-btn-sell" onclick="event.stopPropagation(); sellFromBag(' + x.idx + ')">Vender</button>'
+        + '</div>';
+    }
+    return '<div class="yq-card' + selected + '" data-tier="' + it.tier + '" onclick="pickForge(' + o.i + ')">'
+      + '<div class="yq-card-icon">' + hrIcon(it.slot, it.heroType) + '</div>'
+      + '<div class="yq-card-name">' + it.name + '</div>'
+      + '<div class="yq-card-meta"><span>Lvl ' + it.lvl + '</span>' + tag + '</div>'
+      + btns
+      + '</div>';
+  }).join("");
 }
 
 function renderRanking() {
