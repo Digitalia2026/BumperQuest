@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -11,126 +11,167 @@
 </head>
 <body class="logged-out">
 
-  <!-- Barra de Liga, VIP, Navegador y Temporada -->
-  <div class="league-bar">
-    <span id="league-name">🥉 Liga Bronce</span>
-    <button class="badge" style="background:#0f172a; color:#38bdf8; border:1px solid #38bdf8; cursor:pointer;" onclick="openInBrowser()">🌐 Ver en Navegador</button>
-    <button class="badge" style="background:#334155; color:#fff; border:none; cursor:pointer;" onclick="openProfile()">👤 Perfil</button>
-    <button id="vip-badge" class="badge" style="background:#334155; color:#fff; border:none; cursor:pointer;" onclick="toggleVip()">👑 Activar VIP</button>
-    <span id="league-trophies" style="color:#fbbf24;">0 🏆</span>
+  <!-- CABECERA: jugador, recursos y botones -->
+  <header class="hud-top">
+    <div class="hud-player">
+      <div class="hud-avatar">🙂</div>
+      <div>
+        <div id="hud-name" class="hud-name">Jugador</div>
+        <div id="league-name" class="hud-league">🥉 Liga Bronce</div>
+      </div>
+    </div>
+
+    <div class="hud-res">
+      <div class="res-box"><span class="res-icon">🪙</span><div><small>Oro</small><span class="res-val" id="res-gold">120</span></div></div>
+      <div class="res-box res-gem"><span class="res-icon">💎</span><div><small>Gemas</small><span class="res-val" id="res-gems">10</span></div></div>
+      <div class="res-box"><span class="res-icon">🌾</span><div><small>Trigo</small><span class="res-val" id="res-wheat">15</span></div></div>
+      <div class="res-box"><span class="res-icon">🪵</span><div><small>Madera</small><span class="res-val" id="res-wood">30</span></div></div>
+      <div class="res-box"><span class="res-icon">⛏️</span><div><small>Piedra</small><span class="res-val" id="res-iron">25</span></div></div>
+    </div>
+
+    <div class="hud-actions">
+      <button class="hud-btn" onclick="openProfile()">👤 Perfil</button>
+      <button id="vip-badge" class="hud-btn hud-vip" onclick="toggleVip()">👑 Activar VIP</button>
+      <button class="hud-btn" onclick="openInBrowser()">🌐 Navegador</button>
+      <span class="hud-trophies"><span id="league-trophies">0 🏆</span></span>
+    </div>
+  </header>
+
+  <div class="game-layout">
+
+    <!-- COLUMNA IZQUIERDA: objetivo y botín -->
+    <aside class="side side-left">
+      <div class="panel">
+        <h4 class="panel-title">🎯 Objetivo</h4>
+        <p class="panel-line">Derrota a los enemigos para avanzar de oleada.</p>
+        <div class="stat-row"><span>Enemigos en pantalla</span><b id="enemy-count">0</b></div>
+        <div class="stat-row"><span>Oleada</span><b id="wave-side">1/10</b></div>
+      </div>
+
+      <div class="panel">
+        <h4 class="panel-title">🎁 Botín</h4>
+        <div class="stat-row"><span>Cofres</span><b id="loot-count">0</b></div>
+        <button class="btn" style="width:100%; margin-bottom:6px;" onclick="openLootChest()">Abrir cofre</button>
+        <div class="stat-row"><span>Mochila</span><b id="bag-side">0/20</b></div>
+      </div>
+    </aside>
+
+    <!-- CENTRO: campo de juego y pestañas -->
+    <main class="main-area">
+
+      <!-- PESTAÑA 1: MUNDOS (campo de juego) -->
+      <div id="tab-farm" class="tab-content active">
+        <div class="world-header">
+          <button class="hud-btn" onclick="changeWorld(-1)">◀</button>
+          <span id="world-name">🌲 Mundo 1: Bosque Brotes</span>
+          <span id="wave-info" class="wave-info">Oleada 1/10</span>
+          <button class="hud-btn" onclick="changeWorld(1)">▶</button>
+        </div>
+        <div id="arena-wrap"><canvas id="gameCanvas"></canvas></div>
+        <button class="btn" id="btn-frenzy" onclick="activateFrenzy()">⚡ Frenesí x2 (Simular Anuncio)</button>
+        <button class="btn btn-purple" id="btn-revive" style="display:none;" onclick="reviveHeroesAd()">💖 Revivir Escuadrón (Ver Anuncio)</button>
+      </div>
+
+      <!-- PESTAÑA 2: HÉROES -->
+      <div id="tab-heroes" class="tab-content">
+        <h3 style="font-size:14px;">Escuadrón (Máx. 3 activos en Arena)</h3>
+        <div id="heroes-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <!-- PESTAÑA 3: HABILIDADES -->
+      <div id="tab-skills" class="tab-content">
+        <h3 style="font-size:13px;">✨ Maestrías del Reino (30 Habilidades)</h3>
+        <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px;">
+          <button class="badge skill-branch-btn active" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('econ', this)">🪓 Econ</button>
+          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('surv', this)">❤️ Vida</button>
+          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('atk', this)">⚔️ Ataque</button>
+          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('boss', this)">👹 Jefes</button>
+          <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('end', this)">👑 Pro</button>
+        </div>
+        <div id="skills-list" style="display:flex; flex-direction:column; gap:6px; overflow-y:auto; flex:1;"></div>
+      </div>
+
+      <!-- PESTAÑA 4: COFRES, MOCHILA Y FORJA -->
+      <div id="tab-craft" class="tab-content">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:#a855f7;">
+          <div>
+            <h4 style="font-size:13px;">📦 Cofres de Botín: <span id="chest-count" style="color:#fbbf24;">2</span></h4>
+            <span style="font-size:10px; color:var(--muted);">6% probabilidad de equipo exclusivo (9% con VIP)</span>
+          </div>
+          <button class="btn btn-purple" style="padding:8px 12px; font-size:12px;" onclick="openLootChest()">Abrir</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h4>🎒 Mochila de Equipo Exclusivo</h4>
+            <span id="bag-count" class="badge" style="background:#0f172a; color:#38bdf8;">0/20</span>
+          </div>
+          <div id="bag-list" style="margin-top:4px; max-height:115px; overflow-y:auto;"></div>
+        </div>
+
+        <div class="card">
+          <h4>🔨 Forja (Subir Nivel con 🪵 + ⛏️ + 💎)</h4>
+          <div id="upgrade-list" style="margin-top:4px; max-height:110px; overflow-y:auto;"></div>
+        </div>
+
+        <div id="craft-log" class="card" style="font-size:11px; color:#4ade80; text-align:center;">
+          ¡Explora tus 30 habilidades en ✨ Skills o abre tus cofres!
+        </div>
+      </div>
+
+      <!-- PESTAÑA 5: ARENA PvP -->
+      <div id="tab-market" class="tab-content">
+        <div class="card" style="border-color:#f59e0b;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h4>⚔️ Arena PvP (3 vs 3)</h4>
+            <span class="badge" style="background:#0f172a; color:#fbbf24;">🎟️ Tickets: <b id="arena-tickets">5</b></span>
+          </div>
+          <p style="font-size:11px; color:var(--muted); margin-bottom:8px;">
+            Poder de tu equipo actual: <b id="team-power" style="color:#4ade80;">0</b> ⚡
+          </p>
+          <div style="display:grid; grid-template-columns:2fr 1fr; gap:6px;">
+            <button class="btn" onclick="startPvpBattle()">⚔️ Buscar Rival</button>
+            <button class="btn btn-blue" style="font-size:11px;" onclick="state.arenaTickets++; updateUI();">+1 🎟️ (Anuncio)</button>
+          </div>
+        </div>
+
+        <div class="card" style="flex:1; overflow-y:auto;">
+          <h4 style="margin-bottom:8px;">🏆 Tabla de Ranking Mundial</h4>
+          <div id="ranking-list"></div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 6: TIENDA GRAM -->
+      <div id="tab-shop" class="tab-content">
+        <h3 style="font-size:13px;">💎 Tienda GRAM</h3>
+        <div id="shop-list" style="display:flex; flex-direction:column; gap:8px; overflow-y:auto; flex:1;"></div>
+        <div id="market-section" style="display:flex; flex-direction:column; gap:8px; margin-top:12px;"></div>
+      </div>
+    </main>
+
+    <!-- COLUMNA DERECHA: escuadrón -->
+    <aside class="side side-right">
+      <div class="panel">
+        <h4 class="panel-title">🛡️ Escuadrón <span id="team-count" class="team-count"></span></h4>
+        <div id="team-side"></div>
+      </div>
+
+      <div class="panel">
+        <h4 class="panel-title">⚡ Poder</h4>
+        <div class="stat-row"><span>Poder del equipo</span><b id="team-power-side">0</b></div>
+      </div>
+    </aside>
   </div>
 
-  <!-- Barra Superior de Recursos -->
-  <div class="top-bar">
-    <div class="res-box">🪙 Oro<span class="res-val" id="res-gold">120</span></div>
-    <div class="res-box" style="grid-column: span 2; border-color:#38bdf8;">💎 Gemas<span class="res-val" id="res-gems" style="color:#38bdf8;">10</span></div>
-    <div class="res-box">🌾 Trigo<span class="res-val" id="res-wheat">15</span></div>
-    <div class="res-box">🪵 Madera<span class="res-val" id="res-wood">30</span></div>
-    <div class="res-box">⛏️ Piedra<span class="res-val" id="res-iron">25</span></div>
-  </div>
-
-  <!-- Área Principal -->
-  <div class="main-area">
-
-    <!-- PESTAÑA 1: MUNDOS Y ARENA DE COMBATE -->
-    <div id="tab-farm" class="tab-content active">
-      <div class="world-header" style="align-items:center;">
-        <button class="badge" style="background:#334155; color:#fff; border:none; cursor:pointer;" onclick="changeWorld(-1)">◀</button>
-        <span id="world-name" style="font-size:11px;">🌲 Mundo 1: Bosque Brotes</span>
-        <span id="wave-info" style="color:#4ade80; font-size:11px;">Oleada 1/10</span>
-        <button class="badge" style="background:#334155; color:#fff; border:none; cursor:pointer;" onclick="changeWorld(1)">▶</button>
-      </div>
-      <div id="arena-wrap"><canvas id="gameCanvas"></canvas></div>
-      <button class="btn" id="btn-frenzy" onclick="activateFrenzy()">⚡ Frenesí x2 (Simular Anuncio)</button>
-      <button class="btn btn-purple" id="btn-revive" style="display:none;" onclick="reviveHeroesAd()">💖 Revivir Escuadrón (Ver Anuncio)</button>
-    </div>
-
-    <!-- PESTAÑA 2: HÉROES -->
-    <div id="tab-heroes" class="tab-content">
-      <h3 style="font-size:14px;">Escuadrón (Máx. 3 activos en Arena)</h3>
-      <div id="heroes-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-    </div>
-
-    <!-- PESTAÑA 3: HABILIDADES -->
-    <div id="tab-skills" class="tab-content">
-      <h3 style="font-size:13px;">✨ Maestrías del Reino (30 Habilidades)</h3>
-      <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px;">
-        <button class="badge skill-branch-btn active" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('econ', this)">🪓 Econ</button>
-        <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('surv', this)">❤️ Vida</button>
-        <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('atk', this)">⚔️ Ataque</button>
-        <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('boss', this)">👹 Jefes</button>
-        <button class="badge skill-branch-btn" style="border:none; cursor:pointer; padding:6px 2px;" onclick="selectSkillBranch('end', this)">👑 Pro</button>
-      </div>
-      <div id="skills-list" style="display:flex; flex-direction:column; gap:6px; overflow-y:auto; flex:1;"></div>
-    </div>
-
-    <!-- PESTAÑA 4: COFRES, MOCHILA Y FORJA -->
-    <div id="tab-craft" class="tab-content">
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:#a855f7;">
-        <div>
-          <h4 style="font-size:13px;">📦 Cofres de Botín: <span id="chest-count" style="color:#fbbf24;">2</span></h4>
-          <span style="font-size:10px; color:var(--muted);">6% probabilidad de equipo exclusivo (9% con VIP)</span>
-        </div>
-        <button class="btn btn-purple" style="padding:8px 12px; font-size:12px;" onclick="openLootChest()">Abrir</button>
-      </div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h4>🎒 Mochila de Equipo Exclusivo</h4>
-          <span id="bag-count" class="badge" style="background:#0f172a; color:#38bdf8;">0/20</span>
-        </div>
-        <div id="bag-list" style="margin-top:4px; max-height:115px; overflow-y:auto;"></div>
-      </div>
-
-      <div class="card">
-        <h4>🔨 Forja (Subir Nivel con 🪵 + ⛏️ + 💎)</h4>
-        <div id="upgrade-list" style="margin-top:4px; max-height:110px; overflow-y:auto;"></div>
-      </div>
-
-      <div id="craft-log" class="card" style="font-size:11px; color:#4ade80; text-align:center;">
-        ¡Explora tus 30 habilidades en ✨ Skills o abre tus cofres!
-      </div>
-    </div>
-
-    <!-- PESTAÑA 5: ARENA PvP -->
-    <div id="tab-market" class="tab-content">
-      <div class="card" style="border-color:#f59e0b;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <h4>⚔️ Arena PvP (3 vs 3)</h4>
-          <span class="badge" style="background:#0f172a; color:#fbbf24;">🎟️ Tickets: <b id="arena-tickets">5</b></span>
-        </div>
-        <p style="font-size:11px; color:var(--muted); margin-bottom:8px;">
-          Poder de tu equipo actual: <b id="team-power" style="color:#4ade80;">0</b> ⚡
-        </p>
-        <div style="display:grid; grid-template-columns:2fr 1fr; gap:6px;">
-          <button class="btn" onclick="startPvpBattle()">⚔️ Buscar Rival</button>
-          <button class="btn btn-blue" style="font-size:11px;" onclick="state.arenaTickets++; updateUI();">+1 🎟️ (Anuncio)</button>
-        </div>
-      </div>
-
-      <div class="card" style="flex:1; overflow-y:auto;">
-        <h4 style="margin-bottom:8px;">🏆 Tabla de Ranking Mundial</h4>
-        <div id="ranking-list"></div>
-      </div>
-    </div>
-
-    <!-- PESTAÑA 6: TIENDA GRAM -->
-    <div id="tab-shop" class="tab-content">
-      <h3 style="font-size:13px;">💎 Tienda GRAM</h3>
-      <div id="shop-list" style="display:flex; flex-direction:column; gap:8px; overflow-y:auto; flex:1;"></div>
-      <div id="market-section" style="display:flex; flex-direction:column; gap:8px; margin-top:12px;"></div>
-    </div>
-  </div>
-
-  <!-- Menú Inferior (6 pestañas) -->
-  <div class="nav-bar">
+  <!-- MENÚ INFERIOR -->
+  <nav class="nav-bar">
     <button class="nav-btn active" onclick="switchTab('farm', this)">🌲 Mundos</button>
     <button class="nav-btn" onclick="switchTab('heroes', this)">⚔️ Héroes</button>
     <button class="nav-btn" onclick="switchTab('skills', this)">✨ Skills</button>
     <button class="nav-btn" onclick="switchTab('craft', this)">🔨 Forja</button>
     <button class="nav-btn" onclick="switchTab('market', this)">🏆 Arena</button>
-    <button class="nav-btn" onclick="switchTab('shop', this)" style="color:#38bdf8;">💎 Tienda</button>
-  </div>
+    <button class="nav-btn" onclick="switchTab('shop', this)">💎 Tienda</button>
+  </nav>
 
   <!-- Pantalla de inicio de sesión (al abrir el juego sin cuenta) -->
   <div id="login-screen" class="login-screen-full" style="display:none;">

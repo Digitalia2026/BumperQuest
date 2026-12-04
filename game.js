@@ -557,3 +557,6 @@ function startGame() {
   update();
 }
 initProgress();
+
+// Actualiza los paneles laterales cada 400 ms
+setInterval(renderSidePanels, 400);

@@ -996,3 +996,35 @@ async function buyGramPackage(pkgId) {
     alert("❌ La compra no se completó. Inténtalo de nuevo.");
   }
 }
+
+// Paneles laterales: escuadrón, objetivo y botín. Se actualiza cada poco tiempo desde game.js.
+function renderSidePanels() {
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+  const who = document.getElementById('profile-name');
+  setText('hud-name', who ? who.innerText : 'Jugador');
+  const wave = document.getElementById('wave-info');
+  setText('wave-side', wave ? wave.innerText.replace('Oleada ', '') : '1/10');
+  setText('enemy-count', (typeof entities !== 'undefined') ? entities.filter(e => e.isEnemy).length : 0);
+  setText('loot-count', state.chests || 0);
+  setText('bag-side', state.bag.length + '/' + getMaxBagSize());
+  setText('team-power-side', Number(getTeamPower() || 0).toLocaleString());
+
+  const team = state.heroes.filter(h => h.unlocked && h.activeInTeam);
+  setText('team-count', team.length ? team.length + ' activos' : '');
+  const box = document.getElementById('team-side');
+  if (!box) return;
+  if (!team.length) {
+    box.innerHTML = '<p class="panel-line">Sin héroes activos. Actívalos en Héroes.</p>';
+    return;
+  }
+  box.innerHTML = team.map(h => {
+    const ball = (typeof heroBalls !== 'undefined') ? heroBalls.find(b => b.hero === h) : null;
+    const pct = ball && ball.maxHp ? Math.max(0, ball.hp / ball.maxHp * 100) : 100;
+    const hpText = ball ? Math.max(0, Math.round(ball.hp)) + ' / ' + ball.maxHp + ' HP' : 'Listo';
+    const dead = ball && ball.isDead;
+    return '<div class="team-card" style="border-color:' + h.color + '">' +
+      '<div class="team-name">' + h.name + (dead ? ' 💀' : '') + '</div>' +
+      '<div class="team-bar"><div style="width:' + (dead ? 0 : pct) + '%"></div></div>' +
+      '<div class="team-sub">' + hpText + '</div></div>';
+  }).join('');
+}
