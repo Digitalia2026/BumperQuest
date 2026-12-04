@@ -1049,8 +1049,6 @@ function openHeroDetail(id) {
   heroDetailId = id;
   renderHeroDetail();
   document.getElementById('hero-modal').style.display = 'flex';
-  clearInterval(heroDetailTimer);
-  heroDetailTimer = setInterval(drawHeroPortrait, 120);
 }
 
 function closeHeroDetail() {
@@ -1100,7 +1098,7 @@ function renderHeroDetail() {
   drawHeroPortrait();
 }
 
-// Dibuja el personaje animado dentro de la ventana (usa las mismas hojas de sprites del juego)
+// Dibuja el personaje (fijo) dentro de la ventana (usa las mismas hojas de sprites del juego)
 function drawHeroPortrait() {
   const h = state.heroes[heroDetailId];
   const c = document.getElementById('hero-portrait');
@@ -1112,7 +1110,7 @@ function drawHeroPortrait() {
   const img = (typeof heroSpriteImgs !== 'undefined') ? heroSpriteImgs[h.type] : null;
   if (!img) return;
   const fw = img.width / 4, fh = img.height / 2;
-  const frame = Math.floor(performance.now() / 120) % 4;
+  const frame = 0; // retrato fijo: primer cuadro, sin animar
   const scale = Math.min((c.width - 16) / fw, (c.height - 16) / fh);
   const dw = fw * scale, dh = fh * scale;
   g.imageSmoothingEnabled = false;
