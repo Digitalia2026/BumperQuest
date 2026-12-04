@@ -92,18 +92,15 @@ function drawWorldBackground() {
   const worldBackground = worldBackgrounds[Math.floor((state.currentWorld - 1) / 2)];
   if (!worldBackground || !worldBackground.complete || !worldBackground.naturalWidth || !canvas.width || !canvas.height) return;
 
-  const scale = Math.max(canvas.width / worldBackground.naturalWidth, canvas.height / worldBackground.naturalHeight);
-  const width = worldBackground.naturalWidth * scale;
-  const height = worldBackground.naturalHeight * scale;
-  ctx.drawImage(worldBackground, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+  ctx.drawImage(worldBackground, 0, 0, canvas.width, canvas.height);
 }
 
 function getArenaBounds(radius = 0) {
   return {
-    left: canvas.width * 0.11 + radius,
-    right: canvas.width * 0.89 - radius,
-    top: canvas.height * 0.15 + radius,
-    bottom: canvas.height * 0.87 - radius
+    left: canvas.width * 0.12 + radius,
+    right: canvas.width * 0.88 - radius,
+    top: canvas.height * 0.16 + radius,
+    bottom: canvas.height * 0.84 - radius
   };
 }
 
