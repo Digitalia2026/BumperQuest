@@ -185,6 +185,10 @@ canvas { width: 100%; height: 100%; display: block; }
   .nav-btn { font-size: 11px; padding: 8px 0; }
 }
 
+@media (max-width: 767px) {
+  #arena-wrap { aspect-ratio: 4 / 3; height: auto; min-height: 0; }
+}
+
 /* ===== ANTES DE INICIAR SESIÓN: solo se ve la pantalla de login ===== */
 body.logged-out .hud-top,
 body.logged-out .game-layout,
