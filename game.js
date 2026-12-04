@@ -18,7 +18,14 @@ const HERO_SPRITE_SCALE = { warrior: 1, archer: 1, knight: 1.15, healer: 1.2, ma
 // Milisegundos por cuadro de animación. Los magos cambian más lento para que no se vea agitado.
 const HERO_FRAME_MS = { warrior: 120, archer: 120, knight: 120, healer: 280, mage: 280 };
 const heroSpriteImgs = {};
-let worldBackground = null;
+const WORLD_BACKGROUND_FILES = [
+  "assets/worlds/world-1.jpeg",
+  "assets/worlds/world-2.jpeg",
+  "assets/worlds/world-3.jpeg",
+  "assets/worlds/world-4.jpeg",
+  "assets/worlds/world-5.jpeg"
+];
+const worldBackgrounds = [];
 
 async function preloadGameAssets(onProgress) {
   const assets = Object.keys(HERO_SPRITE_FILES).map(type => ({
@@ -26,7 +33,11 @@ async function preloadGameAssets(onProgress) {
     src: HERO_SPRITE_FILES[type],
     isHero: true
   }));
-  assets.push({ key: "worldBackground", src: "assets/worlds/world-1.jpeg", isHero: false });
+  assets.push(...WORLD_BACKGROUND_FILES.map((src, index) => ({
+    key: index,
+    src,
+    isHero: false
+  })));
 
   let loaded = 0;
   onProgress(0);
@@ -37,7 +48,7 @@ async function preloadGameAssets(onProgress) {
         heroSpriteImgs[asset.key] = img;
         if (typeof drawRosterPortraits === 'function') drawRosterPortraits();
       } else {
-        worldBackground = img;
+        worldBackgrounds[asset.key] = img;
       }
       loaded++;
       onProgress(Math.floor(loaded / assets.length * 100));
@@ -78,9 +89,13 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 function drawWorldBackground() {
+  const worldBackground = worldBackgrounds[Math.floor((state.currentWorld - 1) / 2)];
   if (!worldBackground || !worldBackground.complete || !worldBackground.naturalWidth || !canvas.width || !canvas.height) return;
 
-  ctx.drawImage(worldBackground, 0, 0, canvas.width, canvas.height);
+  const scale = Math.max(canvas.width / worldBackground.naturalWidth, canvas.height / worldBackground.naturalHeight);
+  const width = worldBackground.naturalWidth * scale;
+  const height = worldBackground.naturalHeight * scale;
+  ctx.drawImage(worldBackground, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
 }
 
 function getArenaBounds(radius = 0) {

@@ -102,9 +102,9 @@ body {
 .wave-info { color: #4ade80; font-size: 12px; }
 
 #arena-wrap {
-  flex: 0 1 auto; align-self: center;
-  width: min(100%, 75dvh); max-height: calc(100dvh - 260px);
-  aspect-ratio: 4 / 3; position: relative; overflow: hidden;
+  flex: 1 1 auto; align-self: stretch;
+  width: 100%; min-height: 0; max-height: calc(100dvh - 260px);
+  position: relative; overflow: hidden;
   border: 10px solid #7a4a22; border-radius: 14px;
   background-color: #14261c;
   background-image: url("assets/worlds/world-1.jpeg");
@@ -114,6 +114,14 @@ body {
   box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.6), 0 0 0 3px var(--wood-dark);
 }
 canvas { width: 100%; height: 100%; display: block; }
+
+@media (max-width: 767px) {
+  #arena-wrap {
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 10;
+    max-height: none;
+  }
+}
 
 .btn {
   background: linear-gradient(180deg, #f59e0b, #d97706); color: #000; font-weight: 800;
