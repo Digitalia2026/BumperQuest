@@ -76,7 +76,7 @@ function drawHeroSprite(b, now) {
   const fw = img.width / cols, fh = img.height / rows;
   const frame = Math.floor(now / (HERO_FRAME_MS[b.hero.type] || 120)) % cols;
   const row = b.facing < 0 ? 1 : 0;
-  const drawH = 40 * (HERO_SPRITE_SCALE[b.hero.type] || 1), drawW = drawH * fw / fh;
+  const drawH = scaleEntitySize(40 * (HERO_SPRITE_SCALE[b.hero.type] || 1)), drawW = drawH * fw / fh;
   ctx.drawImage(img, frame * fw, row * fh, fw, fh, b.x - drawW / 2, b.y - drawH / 2, drawW, drawH);
   return true;
 }
@@ -89,6 +89,11 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const worldBackgroundElement = document.getElementById('world-background');
 let displayedWorldBackground = -1;
+let entityScale = 1;
+
+function scaleEntitySize(size) {
+  return size * entityScale;
+}
 
 function syncWorldBackground() {
   const index = Math.floor((state.currentWorld - 1) / 2);
@@ -100,11 +105,12 @@ function syncWorldBackground() {
 }
 
 function getArenaBounds(radius = 0) {
+  const scaledRadius = scaleEntitySize(radius);
   return {
-    left: canvas.width * 0.12 + radius,
-    right: canvas.width * 0.88 - radius,
-    top: canvas.height * 0.16 + radius,
-    bottom: canvas.height * 0.84 - radius
+    left: canvas.width * 0.12 + scaledRadius,
+    right: canvas.width * 0.88 - scaledRadius,
+    top: canvas.height * 0.16 + scaledRadius,
+    bottom: canvas.height * 0.84 - scaledRadius
   };
 }
 
@@ -129,6 +135,8 @@ function bounceWithinArena(object, radius = object.r || 0) {
 function resizeCanvas() {
   const wrap = document.getElementById('arena-wrap');
   if (!wrap) return;
+  const configuredScale = Number.parseFloat(getComputedStyle(wrap).getPropertyValue('--entity-scale'));
+  entityScale = Number.isFinite(configuredScale) && configuredScale > 0 ? configuredScale : 1;
   canvas.width = wrap.clientWidth || window.innerWidth - 20;
   canvas.height = wrap.clientHeight || window.innerHeight * 0.55;
 }
@@ -408,19 +416,20 @@ function update() {
       bounceWithinArena(e);
     }
 
-    ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+    const entityRadius = scaleEntitySize(e.r);
+    ctx.beginPath(); ctx.arc(e.x, e.y, entityRadius, 0, Math.PI * 2);
     ctx.fillStyle = e.isEnemy ? "rgba(220, 38, 38, 0.35)" : "rgba(0,0,0,0.45)";
     ctx.fill();
-    if (e.isEnemy) { ctx.lineWidth = 2; ctx.strokeStyle = "#ef4444"; ctx.stroke(); }
+    if (e.isEnemy) { ctx.lineWidth = scaleEntitySize(2); ctx.strokeStyle = "#ef4444"; ctx.stroke(); }
 
-    ctx.font = (e.r > 22 ? "28px" : "20px") + " serif";
+    ctx.font = scaleEntitySize(e.r > 22 ? 28 : 20) + "px serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(e.emoji, e.x, e.y);
 
-    const barW = e.r * 1.8;
-    ctx.fillStyle = "#0f172a"; ctx.fillRect(e.x - barW/2, e.y - e.r - 8, barW, 4);
+    const barW = entityRadius * 1.8;
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(e.x - barW/2, e.y - entityRadius - scaleEntitySize(8), barW, scaleEntitySize(4));
     ctx.fillStyle = e.isEnemy ? "#ef4444" : "#22c55e";
-    ctx.fillRect(e.x - barW/2, e.y - e.r - 8, barW * Math.max(0, e.hp / e.maxHp), 4);
+    ctx.fillRect(e.x - barW/2, e.y - entityRadius - scaleEntitySize(8), barW * Math.max(0, e.hp / e.maxHp), scaleEntitySize(4));
   });
 
   const castMult = Math.max(0.55, 1 - (getSkillLvl("castSpd") * 0.07));
@@ -434,7 +443,7 @@ function update() {
 
       for (let cIdx = droppedChests.length - 1; cIdx >= 0; cIdx--) {
         const chest = droppedChests[cIdx];
-        if (Math.hypot(b.x - chest.x, b.y - chest.y) < b.r + chest.r) {
+        if (Math.hypot(b.x - chest.x, b.y - chest.y) < scaleEntitySize(b.r) + chest.r) {
           state.chests++;
           droppedChests.splice(cIdx, 1);
           particles.push({ x: chest.x, y: chest.y - 12, text: "+1 📦 ¡Cofre!", color: "#fbbf24", life: 45 });
@@ -469,11 +478,12 @@ function update() {
       for (let i = entities.length - 1; i >= 0; i--) {
         const e = entities[i];
         const dist = Math.hypot(b.x - e.x, b.y - e.y);
-        if (dist < b.r + e.r) {
+        const collisionRadius = scaleEntitySize(b.r + e.r);
+        if (dist < collisionRadius) {
           const nx = (b.x - e.x) / dist, ny = (b.y - e.y) / dist;
           const spdH = Math.hypot(b.vx, b.vy);
           b.vx = nx * spdH; b.vy = ny * spdH;
-          b.x = e.x + nx * (b.r + e.r + 1); b.y = e.y + ny * (b.r + e.r + 1);
+          b.x = e.x + nx * scaleEntitySize(b.r + e.r + 1); b.y = e.y + ny * scaleEntitySize(b.r + e.r + 1);
 
           if (e.isEnemy) {
             const spdE = Math.hypot(e.vx, e.vy);
@@ -527,16 +537,17 @@ function update() {
     ctx.save();
     if (b.isDead) ctx.globalAlpha = 0.35;
     if (b.isDead || !drawHeroSprite(b, performance.now())) {
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      const heroRadius = scaleEntitySize(b.r);
+      ctx.beginPath(); ctx.arc(b.x, b.y, heroRadius, 0, Math.PI * 2);
       ctx.fillStyle = b.isDead ? "#475569" : b.hero.color; ctx.fill();
-      ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke();
-      ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif";
+      ctx.lineWidth = scaleEntitySize(2.5); ctx.strokeStyle = "#fff"; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "bold " + scaleEntitySize(11) + "px sans-serif";
       ctx.fillText(b.isDead ? "💀" : b.hero.name[0], b.x, b.y);
     }
     ctx.restore();
 
-    ctx.fillStyle = "#0f172a"; ctx.fillRect(b.x - 14, b.y - 22, 28, 4);
-    ctx.fillStyle = "#38bdf8"; ctx.fillRect(b.x - 14, b.y - 22, 28 * (b.hp / b.maxHp), 4);
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(b.x - scaleEntitySize(14), b.y - scaleEntitySize(22), scaleEntitySize(28), scaleEntitySize(4));
+    ctx.fillStyle = "#38bdf8"; ctx.fillRect(b.x - scaleEntitySize(14), b.y - scaleEntitySize(22), scaleEntitySize(28) * (b.hp / b.maxHp), scaleEntitySize(4));
   });
 
   for (let i = projectiles.length - 1; i >= 0; i--) {
