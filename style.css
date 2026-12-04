@@ -400,6 +400,20 @@ body.logged-out .nav-bar { display: none !important; }
 .hr-box[data-tier="Mítico"] { border-color: #f43f5e; color: #f43f5e; box-shadow: 0 0 8px rgba(244, 63, 94, 0.35); }
 .hr-slot-lvl { font-size: 9px; color: var(--muted); min-height: 11px; white-space: nowrap; }
 
+/* Desequipar rápido: botón ✕ en la esquina del slot equipado */
+.hr-box-wrap { position: relative; width: 100%; max-width: 64px; }
+.hr-unequip {
+  position: absolute; top: -6px; right: -6px; z-index: 2;
+  width: 18px; height: 18px; border-radius: 50%; padding: 0; line-height: 1;
+  font-size: 10px; font-weight: bold; cursor: pointer;
+  background: #7f1d1d; color: #fff; border: 1px solid #fca5a5;
+}
+.hr-unequip:hover { background: #b91c1c; }
+.hd-unequip {
+  margin-top: 4px; padding: 3px 8px; font-size: 10px; font-weight: bold; cursor: pointer;
+  background: #7f1d1d; color: #fff; border: 1px solid #fca5a5; border-radius: 6px;
+}
+
 /* ===== PANEL IZQUIERDO: progreso, recompensas y misión ===== */
 .wave-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .wave-track {

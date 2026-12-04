@@ -526,9 +526,14 @@ function hrSlot(h, slotKey, title) {
   const item = h.gear[slotKey];
   const tierAttr = item ? ' data-tier="' + item.tier + '"' : '';
   const tip = item ? item.name + " · " + item.tier + " Lvl " + item.lvl + " (+" + getGearPower(item) + ")" : title + " · vacío";
+  const unequip = item
+    ? '<button class="hr-unequip" title="Desequipar a la mochila" onclick="unequipToBag(' + h.id + ', \'' + slotKey + '\')">✕</button>'
+    : '';
   return '<div class="hr-slot">'
     + '<div class="hr-slot-title">' + title + '</div>'
+    + '<div class="hr-box-wrap">'
     + '<div class="hr-box' + (item ? ' equipped' : '') + '"' + tierAttr + ' title="' + tip + '">' + hrIcon(slotKey, h.type) + '</div>'
+    + unequip + '</div>'
     + '<div class="hr-slot-lvl">' + (item ? 'Lvl ' + item.lvl + ' (+' + getGearPower(item) + ')' : '') + '</div>'
     + '</div>';
 }
@@ -676,6 +681,21 @@ function equipFromBag(idx) {
   if (oldGear) state.bag.push(oldGear);
   if (typeof syncEntities === "function") syncEntities();
   updateUI();
+}
+
+// Desequipar: el objeto del slot vuelve a la mochila (si hay espacio)
+function unequipToBag(heroId, slotKey) {
+  const h = state.heroes.find(x => x.id === heroId);
+  if (!h || !h.gear[slotKey]) return;
+  const max = getMaxBagSize();
+  if (state.bag.length >= max) {
+    return alert(`🎒 Mochila llena (${state.bag.length}/${max}). Libera espacio para desequipar.`);
+  }
+  state.bag.push(h.gear[slotKey]);
+  h.gear[slotKey] = null;
+  if (typeof syncEntities === "function") syncEntities();
+  updateUI();
+  if (heroDetailId !== null && state.heroes[heroDetailId] === h) renderHeroDetail();
 }
 
 function fuseItems(name, tier, slot, heroType) {
@@ -1395,8 +1415,8 @@ function renderHeroDetail() {
   if (!h) return;
   const s = heroStats(h);
   const names = GAME_DATA.classGearNames[h.type];
-  const slot = (item, icon, label) =>
-    `<div class="hd-slot ${item ? 'tier-' + item.tier : ''}">${icon} ${label}<br><b>${item ? item.tier + ' Lvl ' + item.lvl + ' (+' + getGearPower(item) + ')' : 'Vacío'}</b></div>`;
+  const slot = (item, icon, label, key) =>
+    `<div class="hd-slot ${item ? 'tier-' + item.tier : ''}">${icon} ${label}<br><b>${item ? item.tier + ' Lvl ' + item.lvl + ' (+' + getGearPower(item) + ')' : 'Vacío'}</b>${item && h.unlocked ? `<br><button class="hd-unequip" title="Desequipar a la mochila" onclick="unequipToBag(${h.id}, '${key}')">Desequipar</button>` : ''}</div>`;
   const action = !h.unlocked
     ? `<button class="btn btn-blue" onclick="unlockHero(${h.id}); renderHeroDetail(); renderHeroes();">Reclutar (${h.cost} 💎)</button>`
     : `<button class="btn" onclick="toggleTeam(${h.id}); renderHeroDetail(); renderHeroes();">${h.activeInTeam ? '✅ En Equipo (quitar)' : '➕ Usar en Arena'}</button>`;
@@ -1418,10 +1438,10 @@ function renderHeroDetail() {
       <div class="hd-stat">👟 VEL<b>${s.spd}</b></div>
     </div>
     <div class="hd-slots">
-      ${slot(h.gear.weapon, '⚔️', names.weapon)}
-      ${slot(h.gear.helmet, '🪖', names.helmet)}
-      ${slot(h.gear.shield, '🛡️', names.shield)}
-      ${slot(h.gear.boots, '👢', names.boots)}
+      ${slot(h.gear.weapon, '⚔️', names.weapon, 'weapon')}
+      ${slot(h.gear.helmet, '🪖', names.helmet, 'helmet')}
+      ${slot(h.gear.shield, '🛡️', names.shield, 'shield')}
+      ${slot(h.gear.boots, '👢', names.boots, 'boots')}
     </div>
     <div class="hd-actions">
       ${action}
