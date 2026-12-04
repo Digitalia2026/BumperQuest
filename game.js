@@ -15,6 +15,8 @@ const HERO_SPRITE_FILES = {
 };
 // Escala por clase para que se vean del mismo tamaño que el Guerrero (1). El Caballero va un poco más grande por el caballo.
 const HERO_SPRITE_SCALE = { warrior: 1, archer: 1, knight: 1.15, healer: 1.2, mage: 1.2 };
+// Milisegundos por cuadro de animación. Los magos cambian más lento para que no se vea agitado.
+const HERO_FRAME_MS = { warrior: 120, archer: 120, knight: 120, healer: 280, mage: 280 };
 const heroSpriteImgs = {};
 Object.keys(HERO_SPRITE_FILES).forEach(type => {
   const img = new Image();
@@ -32,7 +34,7 @@ function drawHeroSprite(b, now) {
   if (b.facing === undefined) b.facing = 1;
   const cols = 4, rows = 2;
   const fw = img.width / cols, fh = img.height / rows;
-  const frame = Math.floor(now / 120) % cols;
+  const frame = Math.floor(now / (HERO_FRAME_MS[b.hero.type] || 120)) % cols;
   const row = b.facing < 0 ? 1 : 0;
   const drawH = 40 * (HERO_SPRITE_SCALE[b.hero.type] || 1), drawW = drawH * fw / fh;
   ctx.drawImage(img, frame * fw, row * fh, fw, fh, b.x - drawW / 2, b.y - drawH / 2, drawW, drawH);
