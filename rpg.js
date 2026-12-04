@@ -226,10 +226,43 @@ function showLoginScreen() {
   }
 }
 
-function enterGame() {
-  document.body.classList.remove('logged-out');
+let gameLoading = false;
+async function enterGame() {
+  if (gameLoading) return;
+  gameLoading = true;
+
+  const loadingScreen = document.getElementById('loading-screen');
+  const loadingMessage = document.getElementById('loading-message');
+  const retryButton = document.getElementById('loading-retry');
   document.getElementById('login-screen').style.display = 'none';
-  if (typeof startGame === 'function') startGame();
+  loadingScreen.style.display = 'flex';
+  loadingMessage.innerText = "Cargando los recursos del juego...";
+  retryButton.style.display = 'none';
+  updateLoadingProgress(0);
+
+  try {
+    await preloadGameAssets(updateLoadingProgress);
+    updateLoadingProgress(100);
+    await new Promise(resolve => setTimeout(resolve, 250));
+    document.body.classList.remove('logged-out');
+    loadingScreen.style.display = 'none';
+    if (typeof startGame === 'function') startGame();
+  } catch (e) {
+    console.error("No se pudieron cargar los recursos del juego.", e);
+    loadingMessage.innerText = "No se pudieron cargar los sprites. Comprueba tu conexión e inténtalo de nuevo.";
+    retryButton.style.display = 'inline-block';
+  } finally {
+    gameLoading = false;
+  }
+}
+
+function updateLoadingProgress(percent) {
+  document.getElementById('loading-progress').value = percent;
+  document.getElementById('loading-percent').innerText = percent + "%";
+}
+
+function retryGameLoading() {
+  enterGame();
 }
 
 function showLoginError(msg) {

@@ -210,6 +210,16 @@
     </div>
   </div>
 
+  <div id="loading-screen" class="login-screen-full loading-screen" style="display:none;" role="status" aria-live="polite">
+    <div class="modal-box" style="text-align:center; align-items:center;">
+      <h2 style="font-size:20px;">🏰 Bumper Quest</h2>
+      <p id="loading-message" style="font-size:13px; color:var(--muted);">Cargando los recursos del juego...</p>
+      <progress id="loading-progress" class="loading-progress" max="100" value="0" aria-label="Carga de recursos del juego"></progress>
+      <p id="loading-percent" style="font-size:14px; font-weight:bold;">0%</p>
+      <button id="loading-retry" class="btn" type="button" style="display:none;" onclick="retryGameLoading()">Reintentar carga</button>
+    </div>
+  </div>
+
   <!-- Perfil del jugador (ventana emergente) -->
   <div id="profile-modal" class="modal-overlay" style="display:none;" onclick="if (event.target === this) closeProfile()">
     <div class="modal-box">

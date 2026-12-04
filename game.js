@@ -18,11 +18,40 @@ const HERO_SPRITE_SCALE = { warrior: 1, archer: 1, knight: 1.15, healer: 1.2, ma
 // Milisegundos por cuadro de animación. Los magos cambian más lento para que no se vea agitado.
 const HERO_FRAME_MS = { warrior: 120, archer: 120, knight: 120, healer: 280, mage: 280 };
 const heroSpriteImgs = {};
-Object.keys(HERO_SPRITE_FILES).forEach(type => {
-  const img = new Image();
-  img.onload = () => { heroSpriteImgs[type] = img; if (typeof drawRosterPortraits === 'function') drawRosterPortraits(); };
-  img.src = HERO_SPRITE_FILES[type];
-});
+let worldBackground = null;
+
+async function preloadGameAssets(onProgress) {
+  const assets = Object.keys(HERO_SPRITE_FILES).map(type => ({
+    key: type,
+    src: HERO_SPRITE_FILES[type],
+    isHero: true
+  }));
+  assets.push({ key: "worldBackground", src: "assets/worlds/world-1.jpeg", isHero: false });
+
+  let loaded = 0;
+  onProgress(0);
+  const results = await Promise.allSettled(assets.map(asset => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      if (asset.isHero) {
+        heroSpriteImgs[asset.key] = img;
+        if (typeof drawRosterPortraits === 'function') drawRosterPortraits();
+      } else {
+        worldBackground = img;
+      }
+      loaded++;
+      onProgress(Math.floor(loaded / assets.length * 100));
+      resolve();
+    };
+    img.onerror = () => reject(new Error(asset.src));
+    img.src = asset.src;
+  })));
+
+  const failedAssets = results
+    .map((result, index) => result.status === "rejected" ? assets[index].src : null)
+    .filter(Boolean);
+  if (failedAssets.length) throw new Error("No se pudieron cargar: " + failedAssets.join(", "));
+}
 
 // Dibuja el cuadro actual de la animación. Fila de arriba = mirando a la derecha, fila de abajo = a la izquierda.
 // Guarda la última dirección de movimiento para que no parpadee cuando el héroe casi no se mueve en horizontal.
@@ -47,11 +76,9 @@ let particles = [];
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-const worldBackground = new Image();
-worldBackground.src = "assets/worlds/world-1.jpeg";
 
 function drawWorldBackground() {
-  if (!worldBackground.complete || !worldBackground.naturalWidth || !canvas.width || !canvas.height) return;
+  if (!worldBackground || !worldBackground.complete || !worldBackground.naturalWidth || !canvas.width || !canvas.height) return;
 
   const scale = Math.max(canvas.width / worldBackground.naturalWidth, canvas.height / worldBackground.naturalHeight);
   const width = worldBackground.naturalWidth * scale;
