@@ -78,7 +78,7 @@ const SKILL_BRANCH_LABEL = { econ: "🪓 Eco", surv: "❤️ Vida", atk: "⚔️
 // Bono por nivel para el resumen (refleja la descripción de cada habilidad)
 const SKILL_BONUS = {
   wood: [10, "% Madera"], wheat: [10, "% Trigo"], iron: [10, "% Piedra"], gold: [12, "% Oro monstruos"],
-  bagSpace: [2, " espacios Mochila"], sellBonus: [15, "% Oro al vender"],
+  bagSpace: [2, " Espacios Mochila"], sellBonus: [15, "% Oro al vender"],
   hp: [8, "% Vida"], def: [8, "% Defensa"], waveHeal: [3, "% Cura oleada"], healerPow: [12, "% Curación Curador"],
   dodge: [3, "% Esquivar"], bossDef: [-4, "% Daño de Jefes"],
   atk: [8, "% Ataque"], spd: [5, "% Velocidad"], critChance: [4, "% Crítico"], critDmg: [10, "% Daño crítico"],
