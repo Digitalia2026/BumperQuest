@@ -161,9 +161,6 @@ canvas { width: 100%; height: 100%; display: block; }
   #heroes-list {
     display: grid !important; grid-template-columns: repeat(2, 1fr) !important;
   }
-  #shop-list {
-    display: grid !important; grid-template-columns: repeat(2, 1fr) !important;
-  }
 }
 
 /* ===== TELÉFONO: columnas laterales debajo del juego ===== */
@@ -274,10 +271,10 @@ body.logged-out .nav-bar { display: none !important; }
 .mk-sub { font-size: 12px; color: var(--muted); }
 .mk-sub-title { font-size: 13px; color: var(--accent); margin: 10px 0 2px; }
 
-.mk-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mk-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .mk-tab {
-  background: linear-gradient(180deg, #7a4a22, #4a2e15); color: var(--text);
-  border: 2px solid #a0703a; border-radius: 10px; padding: 9px 4px;
+  flex: 0 0 auto; background: linear-gradient(180deg, #7a4a22, #4a2e15); color: var(--text);
+  border: 2px solid #a0703a; border-radius: 10px; padding: 6px 12px;
   font-size: 12px; font-weight: bold; cursor: pointer;
 }
 .mk-tab.active { background: linear-gradient(180deg, #fbbf24, #d97706); color: var(--wood-dark); border-color: #fde68a; }
@@ -650,6 +647,30 @@ body.logged-out .nav-bar { display: none !important; }
 .arena-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .arena-lg { font-size: 14px; }
 .arena-tro { color: #fbbf24; font-weight: bold; white-space: nowrap; }
+
+/* ====== TIENDA GRAM: cabecera compacta y 4 paquetes en escaparate ====== */
+.gram-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gram-head h3 { font-size: 13px; margin: 0; }
+.gram-bal { background: #0f172a; border: 1px solid #38bdf8; border-radius: 8px; padding: 3px 8px; font-size: 12px; color: #38bdf8; font-weight: bold; }
+.gram-test { font-size: 10px; background: #1e293b; color: #94a3b8; border-radius: 6px; padding: 2px 6px; font-weight: bold; }
+#shop-list { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.gram-card {
+  position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 4px; padding: 12px 8px 10px; border: 2px solid #f59e0b; border-radius: 12px;
+  background: linear-gradient(180deg, var(--wood-mid), var(--panel));
+}
+.gram-featured { border-color: #fbbf24; box-shadow: 0 0 14px rgba(251, 191, 36, 0.45); }
+.gram-vip { border-color: #f59e0b; }
+.gram-tag { position: absolute; top: -8px; right: -6px; background: #ef4444; color: #fff; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 6px; }
+.gram-ico { width: 56px; height: 56px; }
+.gram-ico svg { width: 100%; height: 100%; display: block; }
+.gram-name { font-size: 12px; font-weight: bold; }
+.gram-gems { font-size: 13px; font-weight: bold; color: #38bdf8; }
+.gram-sub { font-size: 11px; color: #fbbf24; font-weight: bold; }
+.gram-buy { width: auto; padding: 6px 14px; font-size: 12px; margin-top: auto; white-space: nowrap; }
+.gram-buy-gold { background: linear-gradient(180deg, #fbbf24, #d97706); color: #000; box-shadow: 0 3px 0 #92400e; }
+.gram-foot { font-size: 10px; color: var(--muted); text-align: center; margin: 0; }
+@media (max-width: 899px) { #shop-list { grid-template-columns: repeat(2, 1fr); } }
 
 /* Telegram / pantallas estrechas: botones y podio en columna */
 @media (max-width: 600px) {

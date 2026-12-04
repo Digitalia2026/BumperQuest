@@ -1127,51 +1127,72 @@ function renderMarket() {
   box.innerHTML = html;
 }
 
+// Iconos provisionales (SVG dibujados a mano, sin imágenes externas)
+function gramGemSvg(cx, cy, s, color) {
+  const pts = `${cx},${cy - s} ${cx + s * 0.8},${cy} ${cx},${cy + s} ${cx - s * 0.8},${cy}`;
+  return `<polygon points="${pts}" fill="${color}" stroke="#0c4a6e" stroke-width="1.5" stroke-linejoin="round"/>`
+       + `<polygon points="${cx - s * 0.3},${cy - s * 0.5} ${cx},${cy - s} ${cx - s * 0.2},${cy - s * 0.1}" fill="#e0f2fe" opacity=".8"/>`;
+}
+const GRAM_ICONS = {
+  handful: `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <ellipse cx="32" cy="52" rx="26" ry="7" fill="#1e3a8a" opacity=".5"/>
+    ${gramGemSvg(20, 44, 10, "#38bdf8")}${gramGemSvg(44, 44, 10, "#0ea5e9")}${gramGemSvg(32, 30, 12, "#7dd3fc")}
+  </svg>`,
+  bag: `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M18 26 Q18 20 26 20 L38 20 Q46 20 46 26 Q55 40 53 50 Q51 58 32 58 Q13 58 11 50 Q9 40 18 26 Z" fill="#a0703a" stroke="#3b2412" stroke-width="3"/>
+    <path d="M26 20 Q32 12 38 20" fill="none" stroke="#3b2412" stroke-width="3"/>
+    ${gramGemSvg(26, 20, 6, "#38bdf8")}${gramGemSvg(37, 18, 7, "#0ea5e9")}${gramGemSvg(43, 24, 5, "#7dd3fc")}
+    <rect x="22" y="38" width="20" height="5" rx="2" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/>
+  </svg>`,
+  kingchest: `<svg viewBox="0 0 64 64" aria-hidden="true">
+    ${gramGemSvg(18, 22, 7, "#38bdf8")}${gramGemSvg(32, 17, 8, "#0ea5e9")}${gramGemSvg(46, 22, 7, "#7dd3fc")}
+    <path d="M6 36 Q6 24 32 24 Q58 24 58 36 Z" fill="#a0703a" stroke="#3b2412" stroke-width="3"/>
+    <rect x="6" y="36" width="52" height="22" rx="4" fill="#8b5a2b" stroke="#3b2412" stroke-width="3"/>
+    <rect x="6" y="41" width="52" height="4" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/>
+    <rect x="28" y="38" width="8" height="9" rx="2" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/>
+  </svg>`,
+  vip: `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <polygon points="8,44 12,18 22,32 32,14 42,32 52,18 56,44" fill="#fbbf24" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="8" y="44" width="48" height="9" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="3"/>
+    <circle cx="12" cy="18" r="3" fill="#fde68a"/><circle cx="32" cy="14" r="3" fill="#38bdf8"/><circle cx="52" cy="18" r="3" fill="#fde68a"/>
+  </svg>`
+};
+const GRAM_CARD_ORDER = ["handful", "bag", "kingchest", "vip"];
+const GRAM_CARD_NAMES = { handful: "Puñado de Gemas", bag: "Bolsa de Gemas", kingchest: "Cofre del Rey", vip: "VIP Mensual" };
+
 function renderShop() {
   const box = document.getElementById('shop-list');
   if (!box) return;
+
+  const balEl = document.getElementById('gram-balance');
+  if (balEl) balEl.innerText = state.gems.toLocaleString();
+  const testEl = document.getElementById('gram-test');
+  if (testEl) testEl.style.display = PAYMENT_MODE === "simulated" ? "" : "none";
+  const footEl = document.getElementById('gram-foot');
+  if (footEl) footEl.innerText = PAYMENT_MODE === "simulated"
+    ? ""
+    : "Pagos procesados vía Telegram Wallet (GRAM). Los paquetes se acreditan al confirmar la transacción.";
+
   box.innerHTML = '';
-
-  const gemInfo = document.createElement('div');
-  gemInfo.className = 'card';
-  gemInfo.style = "text-align:center; border-color:#38bdf8;";
-  gemInfo.innerHTML = `
-    <p style="font-size:12px; color:var(--muted); margin-bottom:4px;">Tu saldo actual:</p>
-    <p style="font-size:18px; font-weight:bold; color:#38bdf8;">${state.gems.toLocaleString()} 💎</p>
-    <p style="font-size:10px; color:var(--muted); margin-top:4px;">Recarga tus Gemas pagando con GRAM</p>`;
-  box.appendChild(gemInfo);
-
-  GRAM_PACKAGES.forEach(pkg => {
+  GRAM_CARD_ORDER.forEach(id => {
+    const pkg = GRAM_PACKAGES.find(p => p.id === id);
+    if (!pkg) return;
+    const featured = id === "kingchest";
+    const isVip = !!pkg.isVip;
     const card = document.createElement('div');
-    card.className = 'card';
-    card.style = "border-color:#f59e0b;";
-    const gemsLine = pkg.gems > 0
-      ? `<p style="font-size:14px; font-weight:bold; color:#38bdf8;">+${pkg.gems.toLocaleString()} 💎</p>`
-      : `<p style="font-size:12px; color:#fbbf24;">${pkg.badge}</p>`;
-    const badge = pkg.badge && pkg.gems > 0
-      ? `<span class="badge" style="background:#ef4444; color:#fff;">${pkg.badge}</span>`
-      : "";
+    card.className = 'gram-card' + (featured ? ' gram-featured' : '') + (isVip ? ' gram-vip' : '');
+    const tag = featured ? `<span class="gram-tag">30% OFF</span>` : "";
+    const line = isVip
+      ? `<div class="gram-sub">+50% Drops</div>`
+      : `<div class="gram-gems">+${pkg.gems.toLocaleString()} 💎</div>`;
     card.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
-        <div>
-          <h4 style="font-size:13px; margin-bottom:4px;">${pkg.name}</h4>
-          ${gemsLine}
-        </div>
-        ${badge}
-      </div>
-      <button class="btn btn-purple" style="width:100%; font-size:13px;" onclick="buyGramPackage('${pkg.id}')">
-        Comprar por ${pkg.gram} GRAM
-      </button>`;
+      ${tag}
+      <div class="gram-ico">${GRAM_ICONS[id]}</div>
+      <div class="gram-name">${GRAM_CARD_NAMES[id]}</div>
+      ${line}
+      <button class="btn ${isVip ? 'btn-purple gram-buy-gold' : 'btn-purple'} gram-buy" onclick="buyGramPackage('${pkg.id}')">${pkg.gram} GRAM</button>`;
     box.appendChild(card);
   });
-
-  const footer = document.createElement('div');
-  footer.className = 'card';
-  footer.style = "font-size:10px; color:var(--muted); text-align:center; border-color:#334155;";
-  footer.innerHTML = PAYMENT_MODE === "simulated"
-    ? `🧪 <b>Modo prueba:</b> los pagos son simulados. Aún no se envía GRAM real.`
-    : `Pagos procesados vía Telegram Wallet (GRAM).<br>Los paquetes se acreditan al confirmar la transacción.`;
-  box.appendChild(footer);
 }
 
 async function buyGramPackage(pkgId) {
