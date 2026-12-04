@@ -423,8 +423,8 @@ body.logged-out .nav-bar { display: none !important; }
 
 .hr-body { display: flex; gap: 10px; align-items: center; min-width: 0; }
 .hr-portrait {
-  width: 64px; height: 64px; min-width: 64px; min-height: 64px; max-width: 64px; max-height: 64px;
-  flex: 0 0 64px; object-fit: contain; image-rendering: pixelated;
+  width: 96px; height: 96px; min-width: 96px; min-height: 96px; max-width: 96px; max-height: 96px;
+  flex: 0 0 96px; object-fit: contain; image-rendering: pixelated;
   border: 3px solid #fbbf24; border-radius: 12px;
   background: radial-gradient(circle, #3e5a24 0%, #1a2a12 100%);
 }
