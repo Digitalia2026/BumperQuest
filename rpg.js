@@ -265,6 +265,12 @@ function retryGameLoading() {
   enterGame();
 }
 
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && session && !document.body.classList.contains('logged-out')) {
+    enterGame();
+  }
+});
+
 function showLoginError(msg) {
   const note = document.getElementById('login-note');
   if (note) note.innerText = msg;
