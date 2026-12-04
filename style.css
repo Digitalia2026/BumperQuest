@@ -102,7 +102,9 @@ body {
 .wave-info { color: #4ade80; font-size: 12px; }
 
 #arena-wrap {
-  flex: 1; min-height: 300px; position: relative; overflow: hidden;
+  flex: 0 1 auto; align-self: center;
+  width: min(100%, 75dvh); max-height: calc(100dvh - 260px);
+  aspect-ratio: 4 / 3; position: relative; overflow: hidden;
   border: 10px solid #7a4a22; border-radius: 14px;
   background-color: #14261c;
   background-image: url("assets/worlds/world-1.jpeg");
@@ -174,7 +176,6 @@ canvas { width: 100%; height: 100%; display: block; }
   .side-left { order: 2; display: grid; grid-template-columns: 1fr 1fr; }
   .side-right { order: 3; display: grid; grid-template-columns: 1fr 1fr; }
   .main-area { order: 1; overflow: visible; }
-  #arena-wrap { flex: none; height: 58vh; min-height: 300px; }
   .hud-res { min-width: 0; width: 100%; order: 3; grid-template-columns: repeat(3, 1fr); gap: 4px; }
   .hud-res .res-box { padding: 3px 5px; gap: 4px; min-width: 0; }
   .hud-res .res-icon { font-size: 14px; }
@@ -183,10 +184,6 @@ canvas { width: 100%; height: 100%; display: block; }
   .hud-player { min-width: 0; }
   .hud-actions { width: 100%; justify-content: space-between; }
   .nav-btn { font-size: 11px; padding: 8px 0; }
-}
-
-@media (max-width: 767px) {
-  #arena-wrap { aspect-ratio: 4 / 3; height: auto; min-height: 0; }
 }
 
 /* ===== ANTES DE INICIAR SESIÓN: solo se ve la pantalla de login ===== */
