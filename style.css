@@ -270,3 +270,99 @@ body.logged-out .nav-bar { display: none !important; }
 }
 .hd-slot b { font-size: 11px; }
 .hd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ===== MERCADO P2P (PRUEBA) ===== */
+#market-section { color: var(--text); }
+.mk-title { font-size: 14px; color: var(--accent); margin: 4px 0; }
+.mk-sub { font-size: 12px; color: var(--muted); }
+.mk-sub-title { font-size: 13px; color: var(--accent); margin: 10px 0 2px; }
+
+.mk-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mk-tab {
+  background: linear-gradient(180deg, #7a4a22, #4a2e15); color: var(--text);
+  border: 2px solid #a0703a; border-radius: 10px; padding: 9px 4px;
+  font-size: 12px; font-weight: bold; cursor: pointer;
+}
+.mk-tab.active { background: linear-gradient(180deg, #fbbf24, #d97706); color: var(--wood-dark); border-color: #fde68a; }
+
+.mk-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mk-chip {
+  background: var(--wood-dark); color: var(--text); border: 2px solid var(--wood-edge);
+  border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: bold; cursor: pointer;
+}
+.mk-chip.active { background: linear-gradient(180deg, #fbbf24, #d97706); color: var(--wood-dark); border-color: #fde68a; }
+.mk-select {
+  background: var(--wood-dark); color: var(--text); border: 2px solid var(--wood-edge);
+  border-radius: 8px; padding: 5px 6px; font-size: 11px;
+}
+
+.mk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mk-card {
+  background: linear-gradient(180deg, #3b2412, #2a1808);
+  border: 2px solid #64748b; border-radius: 12px; padding: 8px;
+  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+}
+.mk-head { display: flex; gap: 8px; align-items: center; }
+.mk-icon {
+  width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center;
+  font-size: 26px; background: #1a0f06; border: 2px solid #64748b; border-radius: 10px;
+}
+.mk-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mk-name { font-size: 13px; font-weight: bold; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-tag { font-size: 10px; color: var(--muted); }
+.mk-seller { font-size: 10px; color: #cbd5e1; }
+.mk-deal {
+  align-self: flex-start; font-size: 10px; font-weight: bold; color: #052e16;
+  background: #4ade80; border-radius: 5px; padding: 1px 5px;
+}
+.mk-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: auto; }
+.mk-price { font-size: 17px; font-weight: 800; color: var(--gem); }
+.mk-input {
+  width: 84px; background: #0f172a; color: var(--text); border: 2px solid var(--wood-edge);
+  border-radius: 6px; padding: 4px 6px; font-size: 12px;
+}
+.mk-buy {
+  background: linear-gradient(180deg, #3b82f6, #2563eb); color: #fff; border: none;
+  border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: bold; cursor: pointer;
+  box-shadow: 0 3px 0 #1e40af; white-space: nowrap;
+}
+.mk-sold { font-size: 11px; color: var(--muted); }
+.mk-mini { display: flex; gap: 4px; }
+.mk-mini-btn {
+  border: none; border-radius: 6px; padding: 5px 7px; font-size: 10px; font-weight: bold; cursor: pointer;
+}
+.mk-mini-btn.gold { background: #fbbf24; color: #000; }
+.mk-mini-btn.red { background: #ef4444; color: #fff; }
+
+.mk-card[data-tier="Común"], .mk-icon[data-tier="Común"] { border-color: #94a3b8; }
+.mk-card[data-tier="Raro"], .mk-icon[data-tier="Raro"] { border-color: #22c55e; }
+.mk-card[data-tier="Épico"], .mk-icon[data-tier="Épico"] { border-color: #a855f7; }
+.mk-card[data-tier="Legendario"], .mk-icon[data-tier="Legendario"] { border-color: #fbbf24; }
+.mk-card[data-tier="Mítico"], .mk-icon[data-tier="Mítico"] { border-color: #f43f5e; }
+
+.mk-empty { font-size: 12px; color: var(--muted); text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.mk-empty-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.mk-empty-actions .btn { font-size: 12px; }
+
+.mk-history { display: flex; flex-direction: column; gap: 6px; }
+.mk-hist-row {
+  display: grid; grid-template-columns: 1.1fr 2fr 0.9fr 1.6fr 0.6fr; gap: 8px; align-items: center;
+  background: var(--wood-dark); border: 2px solid var(--wood-edge); border-left-width: 6px;
+  border-radius: 8px; padding: 7px 9px; font-size: 11px; color: var(--text);
+}
+.mk-hist-row[data-tier="Raro"] { border-left-color: #22c55e; }
+.mk-hist-row[data-tier="Épico"] { border-left-color: #a855f7; }
+.mk-hist-row[data-tier="Legendario"] { border-left-color: #fbbf24; }
+.mk-hist-row[data-tier="Mítico"] { border-left-color: #f43f5e; }
+.mk-hist-row[data-tier="Común"] { border-left-color: #94a3b8; }
+.mk-hist-type { font-weight: bold; }
+.mk-hist-price { color: var(--gem); font-weight: bold; }
+.mk-hist-time { color: var(--muted); text-align: right; }
+
+/* Pantallas medianas y teléfono */
+@media (max-width: 1100px) { .mk-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 899px) {
+  .mk-grid { grid-template-columns: repeat(2, 1fr); }
+  .mk-hist-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) { .mk-grid { grid-template-columns: 1fr; } }

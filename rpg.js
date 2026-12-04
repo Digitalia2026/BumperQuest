@@ -785,7 +785,11 @@ const MARKET_FEE = 0.05;
 const MOCK_LISTINGS = [
   { id: "demo1", seller: "Jugador Demo A", item: { name: "Espada Guerrero", tier: "Raro", lvl: 2, base: 3, slot: "weapon", heroType: "warrior" }, price: 400 },
   { id: "demo2", seller: "Jugador Demo B", item: { name: "Arco Arquero", tier: "Épico", lvl: 1, base: 3, slot: "weapon", heroType: "archer" }, price: 900 },
-  { id: "demo3", seller: "Jugador Demo C", item: { name: "Escudo Caballero", tier: "Común", lvl: 3, base: 3, slot: "shield", heroType: "knight" }, price: 150 }
+  { id: "demo3", seller: "Jugador Demo C", item: { name: "Escudo Caballero", tier: "Común", lvl: 3, base: 3, slot: "shield", heroType: "knight" }, price: 150 },
+  { id: "demo4", seller: "Jugador Demo D", item: { name: "Grimorio Elemental", tier: "Legendario", lvl: 2, base: 3, slot: "weapon", heroType: "mage" }, price: 500 },
+  { id: "demo5", seller: "Jugador Demo E", item: { name: "Báculo Curador", tier: "Raro", lvl: 1, base: 3, slot: "weapon", heroType: "healer" }, price: 200 },
+  { id: "demo6", seller: "Jugador Demo F", item: { name: "Sombrero Arcano", tier: "Común", lvl: 2, base: 3, slot: "helmet", heroType: "mage" }, price: 120 },
+  { id: "demo7", seller: "Jugador Demo G", item: { name: "Lanza Caballero", tier: "Mítico", lvl: 1, base: 3, slot: "weapon", heroType: "knight" }, price: 1200 }
 ];
 let marketSoldDemo = [];
 
@@ -822,6 +826,7 @@ function marketSimulateSale(id) {
   const listing = state.myListings.splice(idx, 1)[0];
   const received = Math.round(listing.price * (1 - MARKET_FEE));
   state.gems += received;
+  marketLog("sell", listing.item, listing.price, "Jugador Demo H");
   alert("🧪 [PRUEBA] Vendiste " + listing.item.name + ". Recibes " + received + " gemas de prueba (comisión 5%).");
   updateUI();
   renderMarket();
@@ -835,59 +840,161 @@ function marketBuyDemo(id) {
   state.gems -= offer.price;
   state.bag.push(Object.assign({}, offer.item));
   marketSoldDemo.push(id);
+  marketLog("buy", offer.item, offer.price, offer.seller);
   alert("🧪 [PRUEBA] Compraste " + offer.item.name + " por " + offer.price + " gemas de prueba.");
   updateUI();
   renderBag();
   renderMarket();
 }
 
+// ===== MERCADO P2P (PRUEBA) — vista con pestañas, filtros y tarjetas =====
+let marketView = "buy";          // buy | sell | deals | history
+let marketClassFilter = "all";
+let marketTierFilter = "all";
+let marketSort = "recent";        // recent | low | high
+let marketHistory = [];
+
+function marketLog(type, item, price, who) {
+  marketHistory.unshift({ type: type, name: item.name, tier: item.tier, lvl: item.lvl, heroType: item.heroType, price: price, who: who, ts: Date.now() });
+  if (marketHistory.length > 50) marketHistory.length = 50;
+}
+
+const MK_CLASS_FILTERS = [["all", "Todos"], ["warrior", "Guerrero"], ["archer", "Arquero"], ["mage", "Mago"], ["knight", "Caballero"], ["healer", "Curador"]];
+const MK_SLOT_ICON = { weapon: { warrior: "🗡️", archer: "🏹", knight: "🔱", healer: "🪄", mage: "📖" }, helmet: "🪖", shield: "🛡️", boots: "👢" };
+function marketIcon(item) {
+  const m = MK_SLOT_ICON[item.slot];
+  if (typeof m === "string") return m;
+  return (m && m[item.heroType]) || "⚔️";
+}
+
+function setMarketView(v) { marketView = v; renderMarket(); }
+function setMarketClass(c) { marketClassFilter = c; renderMarket(); }
+function setMarketTier(t) { marketTierFilter = t; renderMarket(); }
+function setMarketSort(s) { marketSort = s; renderMarket(); }
+
+function marketSortList(list) {
+  const arr = list.slice();
+  if (marketSort === "low") arr.sort((a, b) => a.price - b.price);
+  else if (marketSort === "high") arr.sort((a, b) => b.price - a.price);
+  else arr.reverse(); // más reciente: los últimos anuncios de la lista
+  return arr;
+}
+
+function marketCard(item, extraHtml, priceHtml, actionHtml) {
+  return '<div class="mk-card" data-tier="' + item.tier + '">'
+    + '<div class="mk-head">'
+    +   '<div class="mk-icon" data-tier="' + item.tier + '">' + marketIcon(item) + '</div>'
+    +   '<div class="mk-info">'
+    +     '<div class="mk-name">' + item.name + '</div>'
+    +     '<div class="mk-tag">[' + (CLASS_LABELS[item.heroType] || "") + ' • ' + item.tier + ' • Lvl ' + item.lvl + ']</div>'
+    +     (extraHtml || '')
+    +   '</div>'
+    + '</div>'
+    + '<div class="mk-foot">' + priceHtml + actionHtml + '</div>'
+    + '</div>';
+}
+
+function marketBuyCard(o) {
+  const sold = marketSoldDemo.includes(o.id);
+  const ratio = o.price / marketSuggestedPrice(o.item);
+  const deal = ratio < 1 ? '<span class="mk-deal">-' + Math.round((1 - ratio) * 100) + '% vs sugerido</span>' : '';
+  return marketCard(o.item,
+    '<div class="mk-seller">👤 Vendedor: ' + o.seller + '</div>' + deal,
+    '<div class="mk-price">💎 ' + o.price.toLocaleString() + '</div>',
+    sold ? '<span class="mk-sold">Vendido</span>'
+         : '<button class="mk-buy" onclick="marketBuyDemo(\'' + o.id + '\')">Comprar</button>');
+}
+
+function marketGrid(cards) {
+  return '<div class="mk-grid">' + cards.join('') + '</div>';
+}
+
 function renderMarket() {
   const box = document.getElementById('market-section');
   if (!box) return;
-  const tag = (item) => '<span class="tier-' + item.tier + '">(' + item.tier + ' Lvl ' + item.lvl + ')</span>';
-  const label = (item) => '<b>' + item.name + ' [' + (CLASS_LABELS[item.heroType] || "") + ']</b> ' + tag(item);
 
-  let html = '<h3 style="font-size:13px;">🏪 Mercado P2P (PRUEBA: gemas de prueba, sin dinero real)</h3>';
+  const tabs = [["buy", "🛒 Comprar"], ["sell", "⚔️ Vender"], ["deals", "✨ Ofertas"], ["history", "📜 Ventas recientes"]];
+  let html = '<h3 class="mk-title">🏪 Mercado P2P (PRUEBA: gemas de prueba, sin dinero real)</h3>';
+  html += '<div class="mk-tabs">' + tabs.map(t =>
+    '<button class="mk-tab' + (marketView === t[0] ? ' active' : '') + '" onclick="setMarketView(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>';
 
-  html += '<div class="card"><h4 style="font-size:13px; margin-bottom:6px;">📤 Publicar mi equipo</h4>';
-  if (state.bag.length === 0) {
-    html += '<p style="font-size:11px; color:var(--muted);">Tu mochila está vacía.</p>';
+  if (marketView === "buy") {
+    const tierOpts = ['<option value="all">Todas</option>'].concat(TIER_ORDER.map(t =>
+      '<option value="' + t + '"' + (marketTierFilter === t ? ' selected' : '') + '>' + t + '</option>')).join('');
+    html += '<div class="mk-filters">'
+      + MK_CLASS_FILTERS.map(f => '<button class="mk-chip' + (marketClassFilter === f[0] ? ' active' : '') + '" onclick="setMarketClass(\'' + f[0] + '\')">' + f[1] + '</button>').join('')
+      + '<select class="mk-select" onchange="setMarketTier(this.value)">' + tierOpts + '</select>'
+      + '<select class="mk-select" onchange="setMarketSort(this.value)">'
+      +   '<option value="recent"' + (marketSort === "recent" ? ' selected' : '') + '>Más reciente</option>'
+      +   '<option value="low"' + (marketSort === "low" ? ' selected' : '') + '>Precio: más bajo</option>'
+      +   '<option value="high"' + (marketSort === "high" ? ' selected' : '') + '>Precio: más alto</option>'
+      + '</select></div>';
+
+    const list = marketSortList(MOCK_LISTINGS.filter(o =>
+      (marketClassFilter === "all" || o.item.heroType === marketClassFilter) &&
+      (marketTierFilter === "all" || o.item.tier === marketTierFilter)));
+    html += list.length
+      ? marketGrid(list.map(marketBuyCard))
+      : '<div class="card mk-empty">No hay ítems con esos filtros.</div>';
   }
-  state.bag.forEach((item, idx) => {
-    html += '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:5px 0; border-bottom:1px solid #334155; font-size:11px;">'
-      + '<span>' + label(item) + '</span>'
-      + '<span style="display:flex; gap:4px; align-items:center;">'
-      + '<input id="price-' + idx + '" type="number" min="1" value="' + marketSuggestedPrice(item) + '" style="width:70px;">'
-      + '<button class="badge" style="background:#22c55e; color:#000; border:none; cursor:pointer;" onclick="marketPublish(' + idx + ')">Publicar (prueba)</button>'
-      + '</span></div>';
-  });
-  html += '</div>';
 
-  html += '<div class="card"><h4 style="font-size:13px; margin-bottom:6px;">📋 Mis ventas</h4>';
-  if (state.myListings.length === 0) {
-    html += '<p style="font-size:11px; color:var(--muted);">No tienes ventas publicadas.</p>';
+  else if (marketView === "sell") {
+    html += '<p class="mk-sub">Mochila: <b>' + state.bag.length + '/' + getMaxBagSize() + '</b> · Pon tu equipo a la venta con gemas de prueba.</p>';
+    if (state.bag.length === 0) {
+      html += '<div class="card mk-empty"><p>Tu mochila está vacía. Abre cofres o juega una partida para conseguir equipo.</p>'
+        + '<div class="mk-empty-actions">'
+        + '<button class="btn" onclick="switchTab(\'craft\', document.querySelectorAll(\'.nav-btn\')[3])">📦 Ir a abrir cofres</button>'
+        + '<button class="btn btn-blue" onclick="switchTab(\'farm\', document.querySelectorAll(\'.nav-btn\')[0])">⚔️ Ir a jugar</button>'
+        + '</div></div>';
+    } else {
+      html += marketGrid(state.bag.map((item, idx) => marketCard(item,
+        '<div class="mk-seller">👤 Tú</div>',
+        '<input id="price-' + idx + '" type="number" min="1" value="' + marketSuggestedPrice(item) + '" class="mk-input">',
+        '<button class="mk-buy" onclick="marketPublish(' + idx + ')">Publicar (prueba)</button>')));
+    }
+
+    html += '<h4 class="mk-sub-title">📋 Mis ventas activas</h4>';
+    html += state.myListings.length
+      ? marketGrid(state.myListings.map(l => marketCard(l.item,
+          '<div class="mk-seller">👤 Tú</div>',
+          '<div class="mk-price">💎 ' + l.price.toLocaleString() + '</div>',
+          '<span class="mk-mini">'
+          + '<button class="mk-mini-btn gold" onclick="marketSimulateSale(\'' + l.id + '\')">Simular venta</button>'
+          + '<button class="mk-mini-btn red" onclick="marketCancel(\'' + l.id + '\')">Cancelar</button></span>')))
+      : '<div class="card mk-empty">No tienes ventas activas.</div>';
   }
-  state.myListings.forEach(l => {
-    html += '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:5px 0; border-bottom:1px solid #334155; font-size:11px;">'
-      + '<span>' + label(l.item) + ' — ' + l.price + ' 💎</span>'
-      + '<span style="display:flex; gap:4px;">'
-      + '<button class="badge" style="background:#fbbf24; color:#000; border:none; cursor:pointer;" onclick="marketSimulateSale(\'' + l.id + '\')">Simular venta</button>'
-      + '<button class="badge" style="background:#ef4444; color:#fff; border:none; cursor:pointer;" onclick="marketCancel(\'' + l.id + '\')">Cancelar</button>'
-      + '</span></div>';
-  });
-  html += '</div>';
 
-  html += '<div class="card"><h4 style="font-size:13px; margin-bottom:6px;">🛒 Ventas de otros jugadores (simuladas)</h4>';
-  MOCK_LISTINGS.forEach(o => {
-    const sold = marketSoldDemo.includes(o.id);
-    html += '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:5px 0; border-bottom:1px solid #334155; font-size:11px;">'
-      + '<span>' + label(o.item) + ' — ' + o.price + ' 💎 <span style="color:var(--muted);">(' + o.seller + ')</span></span>'
-      + (sold
-          ? '<span style="color:var(--muted);">Vendido</span>'
-          : '<button class="badge" style="background:#3b82f6; color:#fff; border:none; cursor:pointer;" onclick="marketBuyDemo(\'' + o.id + '\')">Comprar (prueba)</button>')
-      + '</div>';
-  });
-  html += '</div>';
+  else if (marketView === "deals") {
+    const gangas = MOCK_LISTINGS
+      .filter(o => o.price < marketSuggestedPrice(o.item))
+      .sort((a, b) => (a.price / marketSuggestedPrice(a.item)) - (b.price / marketSuggestedPrice(b.item)));
+    const raras = MOCK_LISTINGS
+      .filter(o => TIER_ORDER.indexOf(o.item.tier) >= 2)
+      .sort((a, b) => TIER_ORDER.indexOf(b.item.tier) - TIER_ORDER.indexOf(a.item.tier));
+    html += '<h4 class="mk-sub-title">🔥 Mejores gangas (por debajo del precio sugerido)</h4>';
+    html += gangas.length ? marketGrid(gangas.map(marketBuyCard)) : '<div class="card mk-empty">Hoy no hay gangas.</div>';
+    html += '<h4 class="mk-sub-title">💠 Alta rareza (Épico o superior)</h4>';
+    html += raras.length ? marketGrid(raras.map(marketBuyCard)) : '<div class="card mk-empty">No hay ítems de alta rareza.</div>';
+  }
+
+  else if (marketView === "history") {
+    html += '<h4 class="mk-sub-title">📜 Últimas transacciones de prueba</h4>';
+    if (marketHistory.length === 0) {
+      html += '<div class="card mk-empty">Aún no hay transacciones de prueba.</div>';
+    } else {
+      html += '<div class="mk-history">' + marketHistory.map(h => {
+        const isBuy = h.type === "buy";
+        const time = new Date(h.ts).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+        return '<div class="mk-hist-row" data-tier="' + h.tier + '">'
+          + '<span class="mk-hist-type">' + (isBuy ? "🛒 Compraste" : "💰 Vendiste") + '</span>'
+          + '<span class="mk-hist-item">' + h.name + ' <small>[' + h.tier + ' • Lvl ' + h.lvl + ']</small></span>'
+          + '<span class="mk-hist-price">💎 ' + h.price.toLocaleString() + '</span>'
+          + '<span class="mk-hist-who">' + (isBuy ? "Vendedor" : "Comprador") + ': ' + h.who + '</span>'
+          + '<span class="mk-hist-time">' + time + '</span>'
+          + '</div>';
+      }).join('') + '</div>';
+    }
+  }
 
   box.innerHTML = html;
 }
