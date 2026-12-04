@@ -59,8 +59,11 @@ function getLeagueName(t) {
 
 function getGearPower(item) {
   if (!item) return 0;
-  const tierMult = GAME_DATA.tiers[item.tier].mult;
-  return Math.round((item.base + (item.lvl - 1) * 2) * tierMult);
+  // Valores por defecto para objetos viejos o de prueba que no traen base/lvl/tier (evita NaN).
+  const tierMult = (GAME_DATA.tiers[item.tier] || GAME_DATA.tiers["Común"]).mult;
+  const base = Number(item.base) || 3;
+  const lvl = Number(item.lvl) || 1;
+  return Math.round((base + (lvl - 1) * 2) * tierMult);
 }
 
 function getTeamPower() {
@@ -778,9 +781,9 @@ function renderRanking() {
 // No hay dinero real ni servidor involucrado en el mercado.
 const MARKET_FEE = 0.05;
 const MOCK_LISTINGS = [
-  { id: "demo1", seller: "Jugador Demo A", item: { name: "Espada Guerrero", tier: "Raro", lvl: 2, slot: "weapon", heroType: "warrior" }, price: 400 },
-  { id: "demo2", seller: "Jugador Demo B", item: { name: "Arco Arquero", tier: "Épico", lvl: 1, slot: "weapon", heroType: "archer" }, price: 900 },
-  { id: "demo3", seller: "Jugador Demo C", item: { name: "Escudo Caballero", tier: "Común", lvl: 3, slot: "shield", heroType: "knight" }, price: 150 }
+  { id: "demo1", seller: "Jugador Demo A", item: { name: "Espada Guerrero", tier: "Raro", lvl: 2, base: 3, slot: "weapon", heroType: "warrior" }, price: 400 },
+  { id: "demo2", seller: "Jugador Demo B", item: { name: "Arco Arquero", tier: "Épico", lvl: 1, base: 3, slot: "weapon", heroType: "archer" }, price: 900 },
+  { id: "demo3", seller: "Jugador Demo C", item: { name: "Escudo Caballero", tier: "Común", lvl: 3, base: 3, slot: "shield", heroType: "knight" }, price: 150 }
 ];
 let marketSoldDemo = [];
 
