@@ -68,6 +68,13 @@
           <button id="mission-btn" class="btn mission-btn" disabled onclick="claimMission()">Reclamar</button>
         </div>
       </div>
+
+      <div class="world-header">
+        <button class="hud-btn" onclick="changeWorld(-1)">◀</button>
+        <span id="world-name">🌲 Mundo 1: Bosque Brotes</span>
+        <span id="wave-info" class="wave-info">Oleada 1/10</span>
+        <button class="hud-btn" onclick="changeWorld(1)">▶</button>
+      </div>
     </aside>
 
     <!-- CENTRO: campo de juego y pestañas -->
@@ -75,12 +82,6 @@
 
       <!-- PESTAÑA 1: MUNDOS (campo de juego) -->
       <div id="tab-farm" class="tab-content active">
-        <div class="world-header">
-          <button class="hud-btn" onclick="changeWorld(-1)">◀</button>
-          <span id="world-name">🌲 Mundo 1: Bosque Brotes</span>
-          <span id="wave-info" class="wave-info">Oleada 1/10</span>
-          <button class="hud-btn" onclick="changeWorld(1)">▶</button>
-        </div>
         <div id="arena-wrap"><img id="world-background" alt="" aria-hidden="true"><canvas id="gameCanvas"></canvas></div>
         <button class="btn" id="btn-frenzy" onclick="activateFrenzy()">⚡ Frenesí x2 (Simular Anuncio)</button>
         <button class="btn btn-purple" id="btn-revive" style="display:none;" onclick="reviveHeroesAd()">💖 Revivir Escuadrón (Ver Anuncio)</button>
