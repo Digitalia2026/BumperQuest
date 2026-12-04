@@ -513,13 +513,15 @@ function renderHeroes() {
   state.heroes.forEach(h => {
     const div = document.createElement('div');
     div.className = 'card';
+    div.style.cursor = 'pointer';
+    div.onclick = () => openHeroDetail(h.id);
     const names = GAME_DATA.classGearNames[h.type];
 
     if (!h.unlocked) {
       div.innerHTML = `
         <div class="hero-header">
           <b>🔒 ${h.name} (${names.weapon})</b>
-          <button class="btn btn-blue" style="padding:5px 10px; font-size:11px;" onclick="unlockHero(${h.id})">Reclutar (${h.cost} 💎)</button>
+          <button class="btn btn-blue" style="padding:5px 10px; font-size:11px;" onclick="event.stopPropagation(); unlockHero(${h.id})">Reclutar (${h.cost} 💎)</button>
         </div>
         <p style="font-size:11px; color:var(--muted);">${h.desc}</p>`;
     } else {
@@ -529,7 +531,7 @@ function renderHeroes() {
       div.innerHTML = `
         <div class="hero-header">
           <b style="color:${h.color}">● ${h.name}</b>
-          <button class="badge" style="border:none; cursor:pointer; ${btnStyle}" onclick="toggleTeam(${h.id})">${btnText}</button>
+          <button class="badge" style="border:none; cursor:pointer; ${btnStyle}" onclick="event.stopPropagation(); toggleTeam(${h.id})">${btnText}</button>
         </div>
         <div class="slots">
           <div class="slot ${w ? 'tier-'+w.tier : ''}">⚔️ ${names.weapon}<br><b>${w ? w.tier+' Lvl '+w.lvl+' (+'+getGearPower(w)+')' : 'Vacío'}</b></div>
@@ -1027,4 +1029,94 @@ function renderSidePanels() {
       '<div class="team-bar"><div style="width:' + (dead ? 0 : pct) + '%"></div></div>' +
       '<div class="team-sub">' + hpText + '</div></div>';
   }).join('');
+}
+
+// ===== VENTANA DE DETALLE DEL HÉROE (al tocar una tarjeta) =====
+let heroDetailId = null;
+let heroDetailTimer = null;
+const HERO_TYPE_LABEL = { warrior: "Tanque", archer: "Arquero", knight: "Caballero", healer: "Curador", mage: "Mago" };
+
+function heroStats(h) {
+  return {
+    hp: Math.round(h.maxHp + getGearPower(h.gear.helmet) * 10),
+    atk: h.baseAtk + getGearPower(h.gear.weapon),
+    def: h.baseDef + getGearPower(h.gear.shield),
+    spd: (h.baseSpd + getGearPower(h.gear.boots) * 0.15).toFixed(2)
+  };
+}
+
+function openHeroDetail(id) {
+  heroDetailId = id;
+  renderHeroDetail();
+  document.getElementById('hero-modal').style.display = 'flex';
+  clearInterval(heroDetailTimer);
+  heroDetailTimer = setInterval(drawHeroPortrait, 120);
+}
+
+function closeHeroDetail() {
+  document.getElementById('hero-modal').style.display = 'none';
+  clearInterval(heroDetailTimer);
+  heroDetailTimer = null;
+  heroDetailId = null;
+}
+
+function renderHeroDetail() {
+  const h = state.heroes[heroDetailId];
+  if (!h) return;
+  const s = heroStats(h);
+  const names = GAME_DATA.classGearNames[h.type];
+  const slot = (item, icon, label) =>
+    `<div class="hd-slot ${item ? 'tier-' + item.tier : ''}">${icon} ${label}<br><b>${item ? item.tier + ' Lvl ' + item.lvl + ' (+' + getGearPower(item) + ')' : 'Vacío'}</b></div>`;
+  const action = !h.unlocked
+    ? `<button class="btn btn-blue" onclick="unlockHero(${h.id}); renderHeroDetail(); renderHeroes();">Reclutar (${h.cost} 💎)</button>`
+    : `<button class="btn" onclick="toggleTeam(${h.id}); renderHeroDetail(); renderHeroes();">${h.activeInTeam ? '✅ En Equipo (quitar)' : '➕ Usar en Arena'}</button>`;
+
+  document.getElementById('hero-detail-body').innerHTML = `
+    <div class="hd-top">
+      <canvas id="hero-portrait" class="hd-portrait" width="150" height="150"></canvas>
+      <div class="hd-info">
+        <div class="hd-name" style="color:${h.color}">${h.name}</div>
+        <span class="hd-chip">${HERO_TYPE_LABEL[h.type] || h.type}</span>
+        <p class="hd-desc">${h.desc}</p>
+        ${h.unlocked ? '' : '<p class="hd-desc hd-locked">🔒 Bloqueado</p>'}
+      </div>
+    </div>
+    <div class="hd-stats">
+      <div class="hd-stat">❤️ HP<b>${s.hp}</b></div>
+      <div class="hd-stat">⚔️ ATK<b>${s.atk}</b></div>
+      <div class="hd-stat">🛡️ DEF<b>${s.def}</b></div>
+      <div class="hd-stat">👟 VEL<b>${s.spd}</b></div>
+    </div>
+    <div class="hd-slots">
+      ${slot(h.gear.weapon, '⚔️', names.weapon)}
+      ${slot(h.gear.helmet, '🪖', names.helmet)}
+      ${slot(h.gear.shield, '🛡️', names.shield)}
+      ${slot(h.gear.boots, '👢', names.boots)}
+    </div>
+    <div class="hd-actions">
+      ${action}
+      <button class="btn btn-purple" onclick="closeHeroDetail()">Volver</button>
+    </div>`;
+  drawHeroPortrait();
+}
+
+// Dibuja el personaje animado dentro de la ventana (usa las mismas hojas de sprites del juego)
+function drawHeroPortrait() {
+  const h = state.heroes[heroDetailId];
+  const c = document.getElementById('hero-portrait');
+  if (!h || !c) return;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = '#5d7d3a';
+  g.fillRect(0, 0, c.width, c.height);
+  const img = (typeof heroSpriteImgs !== 'undefined') ? heroSpriteImgs[h.type] : null;
+  if (!img) return;
+  const fw = img.width / 4, fh = img.height / 2;
+  const frame = Math.floor(performance.now() / 120) % 4;
+  const scale = Math.min((c.width - 16) / fw, (c.height - 16) / fh);
+  const dw = fw * scale, dh = fh * scale;
+  g.imageSmoothingEnabled = false;
+  g.filter = h.unlocked ? 'none' : 'grayscale(1) brightness(0.6)';
+  g.drawImage(img, frame * fw, 0, fw, fh, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+  g.filter = 'none';
 }
