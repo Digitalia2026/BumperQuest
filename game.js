@@ -20,7 +20,7 @@ const HERO_FRAME_MS = { warrior: 120, archer: 120, knight: 120, healer: 280, mag
 const heroSpriteImgs = {};
 Object.keys(HERO_SPRITE_FILES).forEach(type => {
   const img = new Image();
-  img.onload = () => { heroSpriteImgs[type] = img; };
+  img.onload = () => { heroSpriteImgs[type] = img; if (typeof drawRosterPortraits === 'function') drawRosterPortraits(); };
   img.src = HERO_SPRITE_FILES[type];
 });
 
@@ -545,6 +545,7 @@ function switchTab(tabId, el) {
   if (el) el.classList.add('active');
   if (tabId === 'farm') resizeCanvas();
   if (tabId === 'shop') { renderShop(); renderMarket(); }
+  if (tabId === 'heroes') renderHeroes();
 }
 
 resizeCanvas(); spawnWave(true); syncEntities(); updateUI();

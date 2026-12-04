@@ -506,41 +506,76 @@ function changeWorld(dir) {
   updateUI();
 }
 
+// ===== ESCUADRÓN: tarjetas con retrato, 4 cuadros de equipo y botón "Ver" =====
+const HR_SLOTS = [["weapon", "Arma"], ["helmet", "Casco"], ["shield", "Escudo/Orbe"], ["boots", "Botas"]];
+const HR_ICON = {
+  sword: '<svg viewBox="0 0 24 24"><rect x="11" y="1" width="2.6" height="15" transform="rotate(45 12 12)"/><rect x="6.5" y="15" width="11" height="2.6" transform="rotate(45 12 12)"/><rect x="10.5" y="19" width="3" height="4" rx="1" transform="rotate(45 12 12)"/></svg>',
+  bow: '<svg viewBox="0 0 24 24"><path d="M6 2Q22 12 6 22" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="6" y1="2" x2="6" y2="22" stroke="currentColor" stroke-width="1"/><line x1="2" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2"/></svg>',
+  staff: '<svg viewBox="0 0 24 24"><line x1="8" y1="23" x2="16" y2="8" stroke="currentColor" stroke-width="2.4"/><circle cx="16.5" cy="6" r="4"/></svg>',
+  helmet: '<svg viewBox="0 0 24 24"><path d="M3 17A9 9 0 0 1 21 17V19H3Z"/><rect x="6" y="14" width="12" height="2.4" fill="#0f172a" opacity=".45"/></svg>',
+  shield: '<svg viewBox="0 0 24 24"><path d="M12 2L20 5V11C20 16 16.5 20 12 22C7.5 20 4 16 4 11V5Z"/></svg>',
+  boots: '<svg viewBox="0 0 24 24"><path d="M7 2H13V13H20C21 13 21 14 21 15V19H7Z"/></svg>'
+};
+function hrIcon(slotKey, heroType) {
+  if (slotKey === "weapon") return HR_ICON[heroType === "archer" ? "bow" : (heroType === "mage" || heroType === "healer") ? "staff" : "sword"];
+  return HR_ICON[slotKey];
+}
+
+function hrSlot(h, slotKey, title) {
+  const item = h.gear[slotKey];
+  const tierAttr = item ? ' data-tier="' + item.tier + '"' : '';
+  const tip = item ? item.name + " · " + item.tier + " Lvl " + item.lvl + " (+" + getGearPower(item) + ")" : title + " · vacío";
+  return '<div class="hr-slot">'
+    + '<div class="hr-slot-title">' + title + '</div>'
+    + '<div class="hr-box' + (item ? ' equipped' : '') + '"' + tierAttr + ' title="' + tip + '">' + hrIcon(slotKey, h.type) + '</div>'
+    + '<div class="hr-slot-lvl">' + (item ? 'Lvl ' + item.lvl + ' (+' + getGearPower(item) + ')' : '') + '</div>'
+    + '</div>';
+}
+
 function renderHeroes() {
   const list = document.getElementById('heroes-list');
   if (!list) return;
   list.innerHTML = '';
   state.heroes.forEach(h => {
     const div = document.createElement('div');
-    div.className = 'card';
-    div.style.cursor = 'pointer';
-    div.onclick = () => openHeroDetail(h.id);
-    const names = GAME_DATA.classGearNames[h.type];
+    div.className = 'card hero-card';
+    const verBtn = '<button class="hr-ver" onclick="openHeroDetail(' + h.id + ')">👁️ Ver</button>';
 
     if (!h.unlocked) {
-      div.innerHTML = `
-        <div class="hero-header">
-          <b>🔒 ${h.name} (${names.weapon})</b>
-          <button class="btn btn-blue" style="padding:5px 10px; font-size:11px;" onclick="event.stopPropagation(); unlockHero(${h.id})">Reclutar (${h.cost} 💎)</button>
-        </div>
-        <p style="font-size:11px; color:var(--muted);">${h.desc}</p>`;
+      div.innerHTML = '<div class="hr-head"><b class="hr-name">🔒 ' + h.name + '</b>'
+        + '<div class="hr-btns">' + verBtn
+        + '<button class="btn btn-blue hr-recruit" onclick="unlockHero(' + h.id + ')">Reclutar (' + h.cost + ' 💎)</button></div></div>'
+        + '<div class="hr-body"><canvas class="hr-portrait" id="hp-' + h.id + '" width="192" height="192"></canvas>'
+        + '<p class="hr-desc">' + h.desc + '</p></div>';
     } else {
-      const w = h.gear.weapon, he = h.gear.helmet, sh = h.gear.shield, bo = h.gear.boots;
-      const btnText = h.activeInTeam ? "✅ En Equipo" : "➕ Usar en Arena";
-      const btnStyle = h.activeInTeam ? "background:#22c55e; color:#000;" : "background:#334155; color:#fff;";
-      div.innerHTML = `
-        <div class="hero-header">
-          <b style="color:${h.color}">● ${h.name}</b>
-          <button class="badge" style="border:none; cursor:pointer; ${btnStyle}" onclick="event.stopPropagation(); toggleTeam(${h.id})">${btnText}</button>
-        </div>
-        <div class="slots">
-          <div class="slot ${w ? 'tier-'+w.tier : ''}">⚔️ ${names.weapon}<br><b>${w ? w.tier+' Lvl '+w.lvl+' (+'+getGearPower(w)+')' : 'Vacío'}</b></div>
-          <div class="slot ${he ? 'tier-'+he.tier : ''}">🪖 ${names.helmet}<br><b>${he ? he.tier+' Lvl '+he.lvl+' (+'+getGearPower(he)+')' : 'Vacío'}</b></div>
-          <div class="slot ${sh ? 'tier-'+sh.tier : ''}">🛡️ ${names.shield}<br><b>${sh ? sh.tier+' Lvl '+sh.lvl+' (+'+getGearPower(sh)+')' : 'Vacío'}</b></div>
-          <div class="slot ${bo ? 'tier-'+bo.tier : ''}">👢 ${names.boots}<br><b>${bo ? bo.tier+' Lvl '+bo.lvl+' (+'+getGearPower(bo)+')' : 'Vacío'}</b></div>
-        </div>`;
+      const teamBtn = '<button class="hr-team' + (h.activeInTeam ? ' on' : '') + '" onclick="toggleTeam(' + h.id + '); renderHeroes();">'
+        + (h.activeInTeam ? '✅ En Equipo' : '➕ Usar en Arena') + '</button>';
+      div.innerHTML = '<div class="hr-head"><b class="hr-name" style="color:' + h.color + '">● ' + h.name + '</b>'
+        + '<div class="hr-btns">' + verBtn + teamBtn + '</div></div>'
+        + '<div class="hr-body"><canvas class="hr-portrait" id="hp-' + h.id + '" width="192" height="192"></canvas>'
+        + '<div class="hr-slots">' + HR_SLOTS.map(sl => hrSlot(h, sl[0], sl[1])).join('') + '</div></div>';
     }
     list.appendChild(div);
+  });
+  drawRosterPortraits();
+}
+
+// Dibuja el primer cuadro de cada héroe (PNG actual del repo) dentro de su retrato
+function drawRosterPortraits() {
+  state.heroes.forEach(h => {
+    const c = document.getElementById('hp-' + h.id);
+    if (!c) return;
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, c.width, c.height);
+    const img = (typeof heroSpriteImgs !== 'undefined') ? heroSpriteImgs[h.type] : null;
+    if (!img) return;
+    const fw = img.width / 4, fh = img.height / 2;
+    const sc = Math.min((c.width - 12) / fw, (c.height - 12) / fh);
+    const dw = fw * sc, dh = fh * sc;
+    g.imageSmoothingEnabled = false;
+    g.filter = h.unlocked ? 'none' : 'grayscale(1) brightness(0.6)';
+    g.drawImage(img, 0, 0, fw, fh, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+    g.filter = 'none';
   });
 }
 
