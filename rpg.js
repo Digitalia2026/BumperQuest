@@ -227,7 +227,16 @@ function showLoginScreen() {
 }
 
 let gameLoading = false;
+// true cuando los recursos ya se cargaron en esta página (F5, recargar o abrir la pestaña de nuevo reinician esto)
+let gameAssetsReady = false;
 async function enterGame() {
+  if (gameAssetsReady) {
+    // Ya cargado: no mostrar la pantalla de carga otra vez
+    document.getElementById('login-screen').style.display = 'none';
+    document.body.classList.remove('logged-out');
+    if (typeof startGame === 'function') startGame();
+    return;
+  }
   if (gameLoading) return;
   gameLoading = true;
 
@@ -242,6 +251,7 @@ async function enterGame() {
 
   try {
     await preloadGameAssets(updateLoadingProgress);
+    gameAssetsReady = true;
     updateLoadingProgress(100);
     await new Promise(resolve => setTimeout(resolve, 250));
     document.body.classList.remove('logged-out');
@@ -266,7 +276,8 @@ function retryGameLoading() {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && session && !document.body.classList.contains('logged-out')) {
+  // Solo reintenta si la carga inicial no terminó; al cambiar de pestaña no se vuelve a mostrar la carga
+  if (document.visibilityState === 'visible' && session && !gameAssetsReady && !document.body.classList.contains('logged-out')) {
     enterGame();
   }
 });
